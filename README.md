@@ -1,6 +1,14 @@
 # jackie-cqz.github.io
 
-A static, English-language research and engineering portfolio. Content follows the public GitHub profile and the public READMEs for AgentMeld, H3 Private Video Infra, and dsh-jev-plugin.
+A static, English-language research and engineering portfolio. Open-source contributions appear first, followed by concise personal projects: AgentMeld and DSH × TypeSafe Jev.
+
+Project descriptions follow the public GitHub profile and upstream READMEs. Contribution details are grounded in these merged pull requests:
+
+- [PowerContext #1752](https://github.com/oceanbase/powercontext/pull/1752): ZCode CLI and Windows desktop integration, setup/doctor commands, Memory/Handoff workflows, tests, and documentation.
+- [DeepSeek-Reasonix #7210](https://github.com/esengine/DeepSeek-Reasonix/pull/7210): configurable terminal themes and live session updates.
+- [DeepSeek-Reasonix #8097](https://github.com/esengine/DeepSeek-Reasonix/pull/8097): provider/plugin model grouping in Desktop and CLI.
+
+The page identifies the role as Contributor and links to the upstream projects and original PRs.
 
 ## Preview
 
@@ -18,6 +26,6 @@ GitHub Pages currently serves the root of the `main` branch. Merge the redesign 
 
 Use the GitHub handle as the public identity. Do not add legal names, telephone numbers, personal email addresses, resumes, or identifying metadata. This redesign removes those details from the served page; it does not rewrite historical commits or change external GitHub profile content. Outbound links point only to public GitHub resources. Institution and internship references match the public profile.
 
-The system map and orchestration panel are conceptual illustrations, not live runtime output or a screenshot of AgentMeld. There are no analytics or outbound requests until a visitor follows a link.
+The system map is a conceptual illustration, not live runtime output. There are no analytics or outbound requests until a visitor follows a link.
 
 Licensed under the existing AGPL-3.0 license in `LICENSE`.
