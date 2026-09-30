@@ -1,6 +1,6 @@
 # jackie-cqz.github.io
 
-A static, bilingual research and engineering portfolio. Content follows the public GitHub profile and the public READMEs for AgentMeld, H3 Private Video Infra, and dsh-jev-plugin.
+A static, English-language research and engineering portfolio. Content follows the public GitHub profile and the public READMEs for AgentMeld, H3 Private Video Infra, and dsh-jev-plugin.
 
 ## Preview
 
@@ -12,9 +12,9 @@ GitHub Pages currently serves the root of the `main` branch. Merge the redesign 
 
 ## Edit
 
-- `index.html`: sections, links, metadata, Chinese default content, and SVG illustrations.
+- `index.html`: English content, sections, links, metadata, and SVG illustrations.
 - `styles.css`: responsive layouts, light/dark themes, and reduced-motion styles.
-- `script.js`: Chinese/English translations and language/theme preferences stored locally.
+- `script.js`: light/dark theme controls and the theme preference stored locally.
 
 Use the GitHub handle as the public identity. Do not add legal names, telephone numbers, personal email addresses, resumes, or identifying metadata. This redesign removes those details from the served page; it does not rewrite historical commits or change external GitHub profile content. Outbound links point only to public GitHub resources. Institution and internship references match the public profile.
 
