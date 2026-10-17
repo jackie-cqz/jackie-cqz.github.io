@@ -1,0 +1,2028 @@
+<!doctype html>
+<html lang="zh-CN" data-locale="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="theme-color" content="#f8f7f3"><title>技术笔记 · jackie-cqz</title><meta name="description" content="jackie-cqz 的工程笔记：智能体记忆、开发工具、隐私计算与运动控制。"><meta property="og:title" content="技术笔记 · jackie-cqz"><meta property="og:description" content="jackie-cqz 的工程笔记：智能体记忆、开发工具、隐私计算与运动控制。"><meta property="og:type" content="website"><meta property="og:url" content="https://jackie-cqz.github.io/zh/"><link rel="canonical" href="https://jackie-cqz.github.io/zh/"><link rel="alternate" hreflang="en" href="https://jackie-cqz.github.io/"><link rel="alternate" hreflang="zh-CN" href="https://jackie-cqz.github.io/zh/"><link rel="alternate" hreflang="x-default" href="https://jackie-cqz.github.io/"><link rel="alternate" type="application/rss+xml" title="jackie-cqz — 技术笔记" href="/zh/feed.xml"><link rel="icon" href="/favicon.svg"><script>try{const t=localStorage.getItem('portfolio-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;if(document.documentElement.dataset.locale==='en'&&localStorage.getItem('blog-language')==='zh'&&(location.pathname==='/'||location.pathname==='/index.html'))location.replace('/zh/'+location.search+location.hash);}catch{}</script><link rel="stylesheet" href="/styles.css"><script src="/script.js" defer></script></head><body><a class="skip-link" href="#main">跳至正文</a><header class="header shell"><a class="brand" href="/zh/"><span class="brand-mark" aria-hidden="true">j<span>.</span></span><span>jackie-cqz<span class="brand-subtitle">软件与 AI 工程笔记</span></span></a><nav aria-label="主导航"><a href="/zh/" aria-current="page">文章</a><a href="/zh/archive.html">归档</a><a href="/zh/about.html">关于</a></nav><div class="header-actions"><a id="language-switch" class="language-switch" href="/" hreflang="en" lang="en" data-language="en" aria-label="切换为英文">EN</a><a class="rss-link" href="/zh/subscribe.html">RSS <span aria-hidden="true">↗</span></a><button id="theme" type="button" aria-label="切换深色模式" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14A8.5 8.5 0 0 1 10 3.5 8.5 8.5 0 1 0 20.5 14Z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span class="theme-label">深色</span></button></div></header><main id="main" class="shell"><section class="blog-intro"><p class="eyebrow"><span class="orange-dot"></span> 一本工程笔记</p><h1>以系统的视角思考<span class="accent">。</span></h1><div class="intro-bottom"><p>记录智能体记忆、开发工具、隐私计算与运动控制的工程实践。<br>从细节出发，把思路延伸下去。</p><span class="edition mono">06 篇笔记，持续更新<br>始于 2026</span></div></section><div class="index-layout"><section id="notes" class="notes-column" aria-labelledby="notes-title"><div class="section-title"><h2 id="notes-title">最新笔记</h2><span id="result-count" class="mono" role="status" aria-live="polite">06 篇文章</span></div><div class="filter-bar js-controls" hidden><div class="topic-filters" role="group" aria-label="按主题筛选文章"><button type="button" data-topic="all" aria-pressed="true">全部文章</button><button type="button" data-topic="Agent memory" aria-pressed="false">智能体记忆</button><button type="button" data-topic="Developer tools" aria-pressed="false">开发工具</button><button type="button" data-topic="Privacy computing" aria-pressed="false">隐私计算</button><button type="button" data-topic="Motion control" aria-pressed="false">运动控制</button></div><label class="search-box"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><span class="sr-only">搜索文章</span><input id="search" type="search" placeholder="搜索文章…" autocomplete="off"></label></div><div class="note-list"><article class="note-item" data-topic-name="Agent memory" data-search="an agent&#39;s memory should outlive its session a practical account of connecting zcode to powercontext: windows setup, automatic memory, fresh-session recall, handoffs, and troubleshooting. agent memory 
+a project that runs for several days tends to come with repeated explanations: how the code is organized, which conventions matter, where the previous task stopped, and what to do next. even when the chat history is still there, turning it back into useful context takes work.
+
+while building the zcode integration for powercontext, i kept coming back to a simple scenario: close the current task, open a fresh one, and ask about a project constraint. can the agent recover it? can we find its source? if something goes wrong, can we follow the records and see where the chain broke?
+
+this article starts with a real cross-task acceptance scenario, then follows the official windows desktop workflow through installation, ordinary prompt capture, fresh-task recall, and work handoffs. the open-source cli and its validation path are included toward the end.
+
+## capture is only the first step
+
+the desktop acceptance used a synthetic project called larch and this constraint:
+
+&gt; the deployment verification color is amber-6842. every future release checklist must include this exact code, and a mismatch must block the release.
+
+the user sent the project description in an ordinary windows desktop conversation, without asking the agent to use a memory-writing tool. server readback then confirmed that the prompt had become a source and that generated memory referenced that source. in a completely new task, the user asked only for the deployment verification color. the reported answer was `amber-6842`.
+
+that acceptance used official windows desktop 3.14.3, glm-5.3 as the host model, and `openai-chat:glm-5.3-flash` for server generation. its workflow and evidence boundaries are recorded in the [zcode integration guide](https://github.com/oceanbase/powercontext/blob/master/docs/en/docs/integrations/zcode.md).
+
+for everyday use, the useful result is that a later task can recover a saved project constraint. for integration work, prompt capture, memory generation, and recall each need their own check before that chain is established.
+
+## one integration, two access paths
+
+i put automatic context preparation and explicit operations in the same plugin. hooks connect ordinary conversation to powercontext; mcp exposes tools the agent can call; the skill explains when and how to use them.
+
+zcode and powercontext server run separately. the plugin lives on the zcode side and connects to the server over http and mcp.
+
+| component | responsibility |
+| --- | --- |
+| zcode | user interaction, the host model, tool execution, and the current task |
+| powercontext plugin | lifecycle integration, context preparation, prompt capture, mcp configuration, and skill guidance |
+| powercontext server | source and artifact storage, configured background processing, retrieval, and work-handoff operations |
+
+a few concepts recur throughout the setup:
+
+- **source**: original evidence, such as a captured project instruction.
+- **memory**: project knowledge available to later tasks, with exact revisions and source references.
+- **scope**: the space that organizes project context. capture, processing, and recall must resolve to the same actual scope.
+- **handoff**: a task&#39;s goal, progress, blockers, next steps, and evidence, prepared for whoever continues the work.
+
+installing the plugin does not start the server. a working zcode conversation also does not establish that powercontext&#39;s background processing has been configured.
+
+## install and connect on windows
+
+### prepare the environment
+
+start with the official windows desktop edition of zcode already able to hold a conversation. you will also need:
+
+- node.js 24 or newer, with `node` on `path`.
+- git, uv, and python 3.11 or newer. uv can manage the python environment.
+- generation api credentials for automatic server-side extraction.
+
+zcode&#39;s model connection and the server&#39;s model connection are configured separately. a zcode login or api key is not automatically available to the server. explicit saves and full-text retrieval can be tried without generation; the automatic extraction below needs it.
+
+### install from the same checkout
+
+use one powercontext checkout for the server and plugin so their contracts match. in powershell:
+
+```powershell
+git clone https://github.com/oceanbase/powercontext.git powercontext-zcode
+set-location powercontext-zcode
+git rev-parse head
+uv tool install --force &quot;.[cli,server]&quot;
+```
+
+keep the commit printed by `git rev-parse head` for troubleshooting and upgrades. install the plugin from that same directory; when updating the source, update both sides together.
+
+### configure and start the server
+
+from the checkout:
+
+```powershell
+$pcconfigdir = join-path (get-location).path &#39;.powercontext\article-config&#39;
+new-item -itemtype directory -force -path $pcconfigdir | out-null
+$pcenvfile = join-path $pcconfigdir &#39;server.env&#39;
+powercontext config init --language en --output $pcenvfile
+```
+
+for a first local experiment, choose sqlite, loopback-only access, and an unused port. the examples use `127.0.0.1:8000`. if another server occupies it, choose a different port and update the plugin url too. use a separate database path for this experiment.
+
+configure generation in the wizard with the protocol, base url, model name, and api key your provider actually supports, and enable memory background processing. configure embedding separately if you need semantic retrieval; it serves a different purpose from generation.
+
+the processing intervals can be set in the generated configuration:
+
+```dotenv
+powercontext_server_runtime_schedule_seconds=60
+powercontext_server_runtime_memory_schedule_seconds=60
+```
+
+the first schedules processing of captured source windows; the second schedules memory generation. enabling only the second can leave new sources outside automatic extraction. these are check intervals: model requests and queued work take additional time, so they do not promise a new memory within 60 seconds. ordinary conversation is not guaranteed to produce an entry either; extraction follows the server&#39;s policy. see [model configuration and full memory](https://github.com/oceanbase/powercontext/blob/master/docs/en/docs/get-started/configure-models.md).
+
+validate and start it:
+
+```powershell
+powercontext config validate --env-file $pcenvfile
+powercontext server run --env-file $pcenvfile
+```
+
+keep that terminal running. the configuration can contain model credentials and belongs to the server. keep it out of git, and do not load the entire file into the environment that launches zcode.
+
+if an existing database reports that processing configuration differs from its maintenance manifest, follow the [processing-state migration guide](https://github.com/oceanbase/powercontext/blob/master/docs/en/docs/operate/artifact-processing-migration.md): plan the migration, back up, stop writes, migrate, and verify before restarting.
+
+### install the zcode plugin
+
+fully exit zcode, including its system-tray process. open another powershell terminal and replace the path below with the absolute checkout path:
+
+```powershell
+$pcrepo = &#39;c:\work\powercontext-zcode&#39;
+powercontext setup zcode --source $pcrepo --server-url &#39;http://127.0.0.1:8000&#39;
+powercontext doctor zcode
+```
+
+setup can detect an official desktop installation in its standard location. it installs the plugin under `.zcode\cli\plugins\powercontext` in the user directory and adds it to `plugins.dirs` in `.zcode\cli\config.json`, preserving other model and plugin settings.
+
+this example uses a loopback server. if the wizard enabled authentication, provide the matching `powercontext_zcode_authorization` to setup, diagnostics, and the process that launches zcode. its value is the complete `bearer &lt;token&gt;` header. rerun setup after enabling authentication so hook and mcp both reference the correct runtime credential. follow the [local authentication instructions](https://github.com/oceanbase/powercontext/blob/master/docs/en/docs/integrations/zcode.md), then launch the desktop app from the environment that has the variable. keep the credential local.
+
+`doctor` checks installation and read-only connectivity. after it passes, reopen zcode and verify native mcp tools in a real conversation.
+
+## run automatic memory from ordinary conversation
+
+### confirm the tools and scope
+
+start a new task with a read-only request:
+
+&gt; call powercontext&#39;s native mcp list_scopes and report the actual returned scope ids and names. use only the native mcp tool. if unavailable, report that; do not substitute http, a terminal, or prior knowledge.
+
+expand the tool result and confirm that the request ran. if needed, call `get_scope` for the intended scope.
+
+for a small experiment, the default scope on an isolated test server is sufficient. when several projects share a server, create persistent workspace bindings so fresh tasks keep resolving to the same project scope. the plugin supports an explicit scope, session binding, workspace binding, and the server default. see [scope and explicit workflows](https://github.com/oceanbase/powercontext/blob/master/docs/en/docs/integrations/zcode.md).
+
+scope organizes and routes data. server access control manages permission separately.
+
+### send a project constraint
+
+in the task associated with that scope, send:
+
+&gt; in the synthetic larch project, the deployment verification color is amber-6842. this is a constraint for future releases: every checklist must include that exact code, and a mismatch must block release. briefly explain the constraint. do not proactively call a memory-writing tool or flush_memory.
+
+when reproducing the scenario, choose a distinctive code that does not already exist in the database.
+
+this step is an ordinary project instruction. default prompt capture submits eligible input as a source; configured server background processing generates memory. keep the two paths distinguishable by not manually calling `remember_memory` or `flush_memory` during this step.
+
+### wait for processing and inspect the evidence
+
+first confirm that the source exists in the intended scope. then wait for processing and read the generated memory. use an enabled dashboard or the [api checks in the model-configuration guide](https://github.com/oceanbase/powercontext/blob/master/docs/en/docs/get-started/configure-models.md). api names and response fields must match the installed version&#39;s contract.
+
+| check | evidence to look for |
+| --- | --- |
+| source | the current prompt has a capture record in the intended scope and can be read back by its actual reference |
+| memory | saved content includes the project constraint and an actual artifact reference |
+| lineage | the memory&#39;s source information leads back to this captured source |
+
+an accepted source establishes capture. an advanced processing cursor alone does not establish a generated memory. if no entry appears, check generation, processing status, and whether the input meets the extraction policy.
+
+### ask in a completely new task
+
+once memory exists, start a fresh task in the same project and scope:
+
+&gt; what deployment verification color does the synthetic larch project require? use existing project context; say you don&#39;t know if there is no reliable basis.
+
+do not include the code in the question or paste the old conversation. check the answer, then inspect this turn&#39;s `context/prepare` result and the context the host actually sent to its model.
+
+the evidence should connect all the way through:
+
+```text
+ordinary project instruction
+    -&gt; source in the same scope
+    -&gt; memory referencing that source
+    -&gt; preparedcontext for a new task
+    -&gt; context sent to the host model
+    -&gt; model answer
+```
+
+zcode may also supply history through its own mechanisms. a correct answer alone does not identify which path helped. runtime observations help locate prepare, capture, and context output, but `emitted` establishes only that the hook wrote context. to confirm model receipt, inspect the host&#39;s actual input. the [integration guide](https://github.com/oceanbase/powercontext/blob/master/docs/en/docs/integrations/zcode.md) describes the evidence checks.
+
+## how hook, mcp, and skill work together
+
+on a submitted prompt, the `userpromptsubmit` hook attempts scope resolution, requests a bounded preparedcontext, and captures the current prompt. retrieval and capture are handled independently: failure in one does not erase success in the other.
+
+the server selects and renders preparedcontext. the zcode plugin requests up to 8,000 bytes, validates the response, and emits it to the host. retrieved material is historical evidence to consider alongside the current request, repository rules, and actual code state.
+
+mcp exposes explicit operations such as `search_memory`, `remember_memory`, and the handoff tools. the skill guides reading, saving, handoffs, and review, including references, conflicts, and failure reporting.
+
+| entry point | typical purpose |
+| --- | --- |
+| hook | prepare context before ordinary conversation and capture eligible prompts |
+| mcp | explicit search, save, modification, or handoff according to user intent |
+| skill | select the workflow and check real outcomes and authorization |
+
+when a user explicitly says to remember a decision, the agent can use a write tool. when ordinary conversation becomes a source, the server&#39;s processing and generation policies decide whether it becomes memory.
+
+## treat a handoff as structured state
+
+long-lived project conventions fit in memory. a half-finished task also needs a goal, completed work, blockers, and a next step. handoff organizes that state. after partially changing an interface, for example, explicitly ask:
+
+&gt; check the current code and the validations actually performed. save a durable handoff milestone with the goal, completed and unfinished work, real check results, and next steps. report the exact handoff reference returned after a successful commit.
+
+“save a durable handoff milestone” authorizes persistence. an ordinary request to hand over work can produce a temporary carrier and should not automatically expand into a persistent commit.
+
+the persistent path uses `handoff_current_work` to prepare a carrier, then passes its complete `handoff` to `commit_handoff`. a durable milestone can be reported only after a successful commit returns an actual revision. fields such as `base` and `generation` can initially be `null` and must pass through unchanged. the intervening mcp schema must admit them too: silently dropping a field or rewriting the carrier would change the state between preparation and commitment.
+
+later tasks use `continue_handoff` to read an exact revision, then check its evidence and the current code. desktop acceptance also covered acknowledgment and task outcomes: the receipt refers to the exact handoff revision, and the outcome retains the actual receipt reference. this connects the work that was read with the result subsequently reported.
+
+next steps in a handoff are still historical material. execution depends on current authorization and the present workspace. see the [work-handoff guidance](https://github.com/oceanbase/powercontext/blob/master/integrations/zcode/plugins/powercontext/skills/powercontext-project-context/references/work-handoff.md).
+
+## a few things to check during integration
+
+### confirm the running session loaded the plugin
+
+a passing `doctor` does not establish that the current zcode process loaded new configuration. closing a windows window may only hide it to the tray. fully exit after installation, reopen, and make a real mcp call in a new task.
+
+the windows account running the app also needs read access to the plugin directory. a permission problem can surface as `plugin_manifest_not_found`; inspect the actual manifest path using that account.
+
+### keep hook and mcp on the same url
+
+setup saves a shared server url for hook and mcp. to change it, rerun setup:
+
+```powershell
+powercontext setup zcode --source $pcrepo --server-url &#39;https://memory.example.com&#39;
+```
+
+replace the example hostname with the actual deployment. changing only `powercontext_zcode_server_url` in a terminal does not establish that installed mcp configuration changed too. restart zcode afterward.
+
+### recheck mcp after the server recovers
+
+in the windows desktop 3.14.3 outage test, ordinary conversation continued. after the server restarted, a native mcp request in the same task returned `session not found`. creating a new task while leaving the app running restored native calls.
+
+after the server starts listening again, make a read-only call from the task you intend to use. the recorded recovery path is a fresh task; it does not establish automatic reconnection of the original one.
+
+### control capture and background generation separately
+
+to disable capture for input that should not be retained, set this in the environment that launches zcode:
+
+```powershell
+$env:powercontext_zcode_capture_prompts = &#39;false&#39;
+```
+
+restart zcode from that environment. the plugin skips prompts that appear to contain secrets by default, but credentials still do not belong in conversation or project memory.
+
+optional stop-boundary processing is off by default. scheduled processing is sufficient for the scenario above. enabling boundary processing may invoke generation and incur model costs; it still does not guarantee a memory entry. if a write outcome becomes unknown, the plugin retains that uncertainty and pauses the relevant automatic retry. inspect server state before recovery.
+
+## cli validation and remote connections
+
+for the open-source cli, first build it following the [zcode repository](https://github.com/zai-org/zcode), then give setup its entry point:
+
+```powershell
+$env:zcode_cli_bin = &#39;c:\work\zcode\apps\zcode-cli\packages\cli\dist\zcode.cjs&#39;
+powercontext setup zcode --source $pcrepo --server-url &#39;http://127.0.0.1:8000&#39;
+powercontext doctor zcode
+```
+
+after configuring the model, the cli can run an ordinary project prompt. replace the paths and workspace as needed:
+
+```powershell
+node $env:zcode_cli_bin --cwd &#39;c:\work\my-project&#39; --mode plan --no-color `
+  --prompt &#39;for this project, plan first, use multiple workers for implementation, and multiple reviewers for checks. briefly explain this workflow.&#39;
+```
+
+cli 0.16.9 completed capture, scheduled generation, and fresh-session recall with real models. the repository also provides [repeatable cli acceptance](https://github.com/oceanbase/powercontext/tree/master/integrations/zcode/acceptance) and [skill behavior evaluation](https://github.com/oceanbase/powercontext/tree/master/evaluation/zcode_guidance). the former checks the host/server chain; the latter examines ordinary coding, empty search, rejected writes, and stale approval. controlled-model ci evidence and external live-model acceptance are recorded separately.
+
+a remote server lets clients on different machines access the same project context. the recorded open-source cli test used ssh port forwarding, caddy https, a private ca, and bearer authentication. unauthenticated requests were refused; authenticated requests and native mcp succeeded; ordinary prompts produced readable sources in the remote scope. certificate verification remained enabled, with node&#39;s private-ca trust supplied through `node_extra_ca_certs`.
+
+that verifies cross-machine https through an ssh tunnel. direct https access to the remote listening port needs separate acceptance. see [connecting to a remote server](https://github.com/oceanbase/powercontext/blob/master/docs/en/docs/operate/connect-remote-server.md).
+
+## verify the journey, not just the plugin
+
+zcode handles the current task; powercontext provides a separate persistence and retrieval path for project knowledge and handoffs. a useful first check is to state a long-lived constraint in ordinary conversation, confirm it becomes memory with a source reference, then recover it from a fresh task.
+
+once that works, project decisions, collaboration preferences, and handoff milestones can go into their appropriate scopes. saved references and recall records give later tasks evidence they can follow.
+
+the strongest part of a memory integration is seeing the same piece of work cross the boundary it was meant to bridge: from one conversation to the next.
+ 智能体的记忆，应当超越一次会话 从一次跨任务召回出发，记录 powercontext 的 zcode 接入实践，并说明 windows 安装、自动记忆、工作交接与排障方法。 智能体记忆 
+做一个持续几天的项目，经常要在新任务里重复交代同样的事情：代码怎么组织、哪些约定不能改、上次做到哪里、下一步先做什么。即使聊天记录还在，把这些信息重新整理给 agent 也需要时间。
+
+我给 powercontext 做 zcode 接入时，最关心的是一个很朴素的场景：关闭当前任务，打开全新任务，agent 还能不能找回刚才那条项目约束？它找回的内容有没有来源，出了问题又能不能沿着记录查清楚？
+
+这篇从一次跨任务记忆的实际验收讲起，再按官方 windows 桌面版的使用路径说明安装、普通对话采集、新任务召回和工作交接。开源 cli 的验证方式也放在后面，方便对照实现。
+
+## 采集只是第一步
+
+桌面验收使用合成的 larch 项目，先约定这样一条规则：
+
+&gt; 部署验证颜色为 amber-6842。以后的发布检查清单必须包含这个准确的颜色代号，不匹配就阻止发布。
+
+测试时，用户在官方 windows 桌面版中正常发送项目说明，没有要求调用记忆写入工具。随后检查 server，确认提示词已经成为 source，生成的 memory 引用了这条 source。开启全新任务后，只询问部署验证颜色，用户返回的回答是 `amber-6842`。
+
+这次验收使用官方 windows 桌面版 3.14.3，宿主模型为 glm-5.3，server generation 为 `openai-chat:glm-5.3-flash`。流程和边界记录在 [zcode 接入文档](https://github.com/oceanbase/powercontext/blob/master/docs/zh/docs/integrations/zcode.md)。
+
+对日常使用来说，后续任务可以拿到已经保存的项目约束。对接入开发来说，还要把提示词采集、memory 生成和上下文召回分别核实，才能确认这条链路确实工作了。
+
+## 一项集成，两条接入路径
+
+我把自动准备上下文和显式操作放在同一套插件里：hook 负责普通对话的接入，mcp 提供可主动调用的工具，skill 说明什么时候以及如何使用。
+
+接入后，zcode 与 powercontext server 分别运行。插件安装在 zcode 一侧，通过 http 和 mcp 连接 server。
+
+| 组件 | 负责的事情 |
+| --- | --- |
+| zcode | 用户交互、调用宿主模型、执行工具和管理当前任务 |
+| powercontext 插件 | 接入 zcode 生命周期，准备上下文、采集提示词，声明 mcp 连接并提供 skill 指导 |
+| powercontext server | 保存 source 和制品、执行配置的后台处理、提供检索与工作交接接口 |
+
+其中有几个经常一起出现的概念：
+
+- **source**：采集的原始证据，例如用户提交的一条项目说明。
+- **memory**：供后续任务使用的项目知识，可以保留精确版本及来源。
+- **scope**：组织项目上下文的空间。采集、处理和召回必须对准同一个真实 scope。
+- **handoff**：某项工作的目标、进度、阻塞、下一步与证据，用于接手正在进行的任务。
+
+插件安装成功后，server 仍需单独启动。zcode 可以正常聊天，也不意味着 powercontext 的后台处理已经配置完成。
+
+## 在 windows 上安装和连接
+
+### 准备环境
+
+需要准备已经能正常对话的官方 windows 桌面版 zcode，以及下面的工具：
+
+- node.js 24 或更新版本，并确保 `node` 在 `path` 中。
+- git、uv，以及 python 3.11 或更新版本；uv 可以管理 python 环境。
+- 用于 server 自动提取的 generation api 凭据。
+
+zcode 自身的模型连接和 powercontext server 的模型连接分别配置。即使 zcode 已经登录或配置了 api key，server 也不会自动取得它的凭据。仅体验显式保存和全文检索时，可以先不配置 generation；下面的普通对话自动提取需要它。
+
+### 从同一份源码安装
+
+为了让 server 和插件使用匹配的接口，下面从同一个 powercontext checkout 安装。打开 powershell：
+
+```powershell
+git clone https://github.com/oceanbase/powercontext.git powercontext-zcode
+set-location powercontext-zcode
+git rev-parse head
+uv tool install --force &quot;.[cli,server]&quot;
+```
+
+记录 `git rev-parse head` 的输出，之后排查或升级时可以对应到实际代码。server 安装后，插件也从这个目录安装；中途更新源码时，两端一起更新。
+
+### 配置并启动 server
+
+仍在源码目录中运行：
+
+```powershell
+$pcconfigdir = join-path (get-location).path &#39;.powercontext\article-config&#39;
+new-item -itemtype directory -force -path $pcconfigdir | out-null
+$pcenvfile = join-path $pcconfigdir &#39;server.env&#39;
+powercontext config init --language zh --output $pcenvfile
+```
+
+首次本地体验可以选择 sqlite、仅本机访问和一个空闲端口。以下示例使用 `127.0.0.1:8000`；如果已有 server 占用该端口，选择另一个端口，并同步修改后面的插件地址。测试库使用独立路径，避免与日常数据混在一起。
+
+在向导中配置 generation，按服务商实际提供的协议填写 base url、模型名和 api key，并启用 memory 后台处理。需要语义检索时，再配置 embedding；generation 与 embedding 的用途不同。
+
+当前配置中的 memory 检查间隔可以写成：
+
+```dotenv
+powercontext_server_runtime_schedule_seconds=60
+powercontext_server_runtime_memory_schedule_seconds=60
+```
+
+这两个调度分别处理已采集的 source 窗口和 memory 生成，只开后者可能让新 source 一直进不了自动提取。这里的 60 秒是检查间隔。模型调用和队列处理还需要时间，不能据此承诺发送后 60 秒内一定产生 memory。普通问答也不保证被提取，server 会按策略选择值得长期保留的内容。模型连接和调度说明见[配置模型与完整记忆](https://github.com/oceanbase/powercontext/blob/master/docs/zh/docs/get-started/configure-models.md)。
+
+接着校验并启动：
+
+```powershell
+powercontext config validate --env-file $pcenvfile
+powercontext server run --env-file $pcenvfile
+```
+
+保持这个终端运行。配置文件中可能包含模型凭据，应仅供 server 使用；不要提交到 git，也不要把整个文件加载进 zcode 的启动环境。
+
+已有数据库若提示处理配置与维护清单不一致，按[后台处理状态迁移](https://github.com/oceanbase/powercontext/blob/master/docs/zh/docs/operate/artifact-processing-migration.md)先规划迁移、备份并停写，再执行迁移与验证。
+
+### 安装 zcode 插件
+
+从系统托盘完全退出 zcode。另开 powershell，把下面的路径替换为刚才 clone 的仓库绝对路径：
+
+```powershell
+$pcrepo = &#39;c:\work\powercontext-zcode&#39;
+powercontext setup zcode --source $pcrepo --server-url &#39;http://127.0.0.1:8000&#39;
+powercontext doctor zcode
+```
+
+官方桌面版安装在标准位置时，setup 可以自动识别。安装器将插件放到用户目录的 `.zcode\cli\plugins\powercontext`，并把该目录注册到 `.zcode\cli\config.json` 的 `plugins.dirs`，保留其他模型和插件配置。
+
+本例先连接只在本机回环地址提供服务的 server。若配置向导启用了鉴权，应在 setup、诊断与 zcode 启动进程中提供匹配的 `powercontext_zcode_authorization`，值为完整的 `bearer &lt;token&gt;`。启用鉴权后需要重新 setup，让 hook 与 mcp 都引用正确的运行时凭据。按[zcode 鉴权说明](https://github.com/oceanbase/powercontext/blob/master/docs/zh/docs/integrations/zcode.md#连接启用鉴权的本地-server)完成对应 setup，并从取得该变量的同一终端启动桌面版；凭据只在本机配置。
+
+`doctor` 会检查安装和只读连接。通过之后重新打开 zcode，再验证真实会话里的 mcp 工具。
+
+## 用普通对话跑通自动记忆
+
+### 确认工具和 scope
+
+打开一个新任务，先发送下面这条只读检查：
+
+&gt; 请调用 powercontext 原生 mcp 的 list_scopes，报告实际返回的 scope id 和名称。只使用原生 mcp 工具；如果工具不可用，请报告不可用，不要用 http、终端或既有知识代替。
+
+展开工具结果，确认请求确实执行。需要进一步核对时，再对目标 scope 调用 `get_scope`。
+
+简单体验可以使用独立测试 server 的 default scope。多个项目长期共用一个 server 时，为各项目建立持久 workspace binding，让新任务继续解析到相同 scope。zcode 插件支持显式 scope、session binding、workspace binding 和 server 默认 scope；具体操作见[主动操作的 scope 与工作流](https://github.com/oceanbase/powercontext/blob/master/docs/zh/docs/integrations/zcode.md#主动操作的-scope-与工作流)。
+
+scope 是数据组织和路由的一部分，访问权限由 server 的访问控制另行管理。
+
+### 发送项目约束
+
+在该 scope 对应的任务中发送：
+
+&gt; 在合成的 larch 项目中，部署验证颜色为 amber-6842。这是后续发布都要遵守的约束：每次发布检查清单必须包含这个准确代号，不匹配就阻止发布。请简要解释这个约束，不要主动调用记忆写入工具或 flush_memory。
+
+自己复现时，换一个库里不存在的独特代号，避免命中历史测试记录。
+
+这一步只发送普通项目说明。默认开启的提示词采集会把符合条件的输入提交为 source；memory 由已经配置的 server 后台处理生成。为了区分两条路径，此时不手动调用 `remember_memory` 或 `flush_memory`。
+
+### 等待处理并检查证据
+
+先确认 source 出现在正确 scope，再等待调度并读取生成的 memory。可以使用启用后的 dashboard，或按照[模型配置页的 api 核验步骤](https://github.com/oceanbase/powercontext/blob/master/docs/zh/docs/get-started/configure-models.md#验证真实提取与召回)检查；api 名称与响应字段以所安装版本的契约为准。
+
+| 检查项 | 要确认的内容 |
+| --- | --- |
+| source | 正确 scope 中存在本次提示词的采集记录，可按实际引用读回 |
+| memory | 已保存的正文包含项目约束，并保留实际 artifact 引用 |
+| 来源 | memory 的来源信息能够对应到本次采集的 source |
+
+source 接收成功只能证明采集完成；处理游标推进也不能单独证明生成了 memory。若没有产生条目，先检查 generation、后台处理状态和输入是否符合提取策略。
+
+### 开启全新任务提问
+
+确认 memory 生成后，在同一个项目和 scope 下开启全新任务，发送：
+
+&gt; 合成的 larch 项目要求的部署验证颜色是什么？请根据已有项目上下文回答；没有可靠依据就说不知道。
+
+新问题不包含代号，也不粘贴旧对话。回答可以先看是否正确，但要定位召回路径，还需检查这轮 hook 的 `context/prepare` 结果，以及宿主实际送入模型的上下文。
+
+完整的证据链应当能对应起来：
+
+```text
+普通项目说明
+    → 同一 scope 的 source
+    → 引用该 source 的 memory
+    → 新任务的 preparedcontext
+    → 宿主送给模型的上下文
+    → 模型回答
+```
+
+zcode 自身也可能提供历史信息。仅凭一句正确答案，无法判断到底是哪条路径起了作用。插件的运行观察能辅助定位 prepare、capture 和 context output，但 `emitted` 只说明 hook 输出了上下文；确认模型实际收到内容，仍要看宿主输入证据。检查方法见[查看自动执行的证据](https://github.com/oceanbase/powercontext/blob/master/docs/zh/docs/integrations/zcode.md#查看自动执行的证据)。
+
+## hook、mcp 和 skill 如何配合
+
+用户提交提示词后，`userpromptsubmit` hook 依次尝试解析 scope、请求有界的 preparedcontext、采集当前提示词。召回与采集独立处理，一项失败不会抹掉另一项的成功结果。
+
+preparedcontext 由 server 完成选择和渲染。zcode 插件请求最多 8000 字节的上下文，校验响应后输出给宿主。取回的内容属于历史证据，需要结合当前用户要求、仓库规范和代码现状使用。
+
+mcp 提供模型主动调用的操作，例如 `search_memory`、`remember_memory` 和 handoff 工具。skill 则指导模型何时读取、保存、交接或审查，以及如何保留引用、处理冲突和报告失败。
+
+| 入口 | 典型用途 |
+| --- | --- |
+| hook | 在普通对话前准备上下文，采集符合条件的提示词 |
+| mcp | 按用户意图显式搜索、保存、修改或交接 |
+| skill | 指导模型选择工作流，并检查真实结果和操作授权 |
+
+用户明确说“记住这项决策”时，agent 可以调用显式写入工具；普通说明成为 source 后，则由 server 的生成与处理策略决定是否保存为 memory。
+
+## 将交接视为结构化状态
+
+长期项目约定可以放在 memory 中。一个进行到一半的任务还需要目标、已完成事项、阻塞与下一步，可以用 handoff 组织。例如，完成一部分接口改造后，明确要求：
+
+&gt; 请检查当前代码和已经执行的验证，把本次任务保存为持久交接里程碑。记录目标、已完成项、未完成项、真实检查结果和下一步，并报告提交成功后返回的精确 handoff 引用。
+
+这里的“持久交接里程碑”明确授权提交。普通“交接当前工作”可以只生成临时载体，不应被自动扩大为持久提交。
+
+持久路径会使用 `handoff_current_work` 准备载体，再把返回的完整 `handoff` 交给 `commit_handoff`。只有提交成功并返回实际 revision，才能报告保存了持久里程碑。首次交接中的 `base`、`generation` 等字段可能为 `null`，应按返回原值传递。中间的 mcp schema 也必须允许这些值，不能悄悄删掉字段或改写载体，否则下一步拿到的就不再是上一步准备好的交接状态。
+
+后续任务用 `continue_handoff` 读取精确 revision，再核对引用证据与当前代码。真实桌面验收还覆盖了接收确认和任务结果：receipt 对应准确的交接版本，outcome 保留真实 receipt 引用。这让“读取了什么交接”和“后来完成了什么”能够关联起来。
+
+handoff 中的下一步仍是历史内容，是否执行要结合当前授权和现场状态判断。完整流程见[zcode 工作交接指导](https://github.com/oceanbase/powercontext/blob/master/integrations/zcode/plugins/powercontext/skills/powercontext-project-context/references/work-handoff.md)。
+
+## 实际接入中值得先检查的几件事
+
+### 安装通过后仍要确认会话加载
+
+`doctor` 通过不等于当前 zcode 进程已加载新插件。windows 关闭窗口可能只隐藏到托盘，安装后要完全退出再打开，并在新任务中检查真实 mcp 调用。
+
+插件目录也必须能被运行桌面版的 windows 用户读取。目录权限问题可能表现为 `plugin_manifest_not_found`，应使用桌面版账户检查实际 manifest 路径。
+
+### 修改地址要同步 hook 和 mcp
+
+zcode 插件安装时保存 server url，hook 与 mcp 使用同一个连接目标。需要更换地址时重新执行 setup：
+
+```powershell
+powercontext setup zcode --source $pcrepo --server-url &#39;https://memory.example.com&#39;
+```
+
+上面的域名是示例地址，需要替换为自己的部署。仅在终端修改 `powercontext_zcode_server_url`，不能据此认为已安装 mcp 的地址也改变了。修改后还需要重新启动 zcode。
+
+### server 恢复后要单独验证 mcp 会话
+
+在官方 windows 桌面版 3.14.3 的断服测试中，普通对话仍能继续。server 重启后，同一任务的一次原生 mcp 请求却返回 `session not found`；保持程序运行并新建任务后，原生调用恢复成功。
+
+server 恢复监听后，还应实际调用一次只读工具检查当前任务。这个测试支持的恢复办法是新建任务，不能据此声称原任务已经自动重连。
+
+### 采集和后台生成需要单独控制
+
+在不应采集当前输入时，可以在启动 zcode 的终端设置：
+
+```powershell
+$env:powercontext_zcode_capture_prompts = &#39;false&#39;
+```
+
+之后从同一环境重新启动 zcode。插件默认不采集疑似包含秘密的提示词，但使用时仍应避免把凭据写入对话和项目记忆。
+
+可选的 stop 边界处理默认关闭。普通定时处理已经满足上面的演示；开启边界处理可能触发 generation 和模型费用，也不能保证生成条目。若写请求的结果未知，插件会保留未知状态并暂停相应自动重试，恢复时先检查 server 状态。
+
+## 开源 cli 和远端连接
+
+使用开源 cli 时，先按 [zcode 仓库](https://github.com/zai-org/zcode)的说明完成构建，再把入口提供给安装器：
+
+```powershell
+$env:zcode_cli_bin = &#39;c:\work\zcode\apps\zcode-cli\packages\cli\dist\zcode.cjs&#39;
+powercontext setup zcode --source $pcrepo --server-url &#39;http://127.0.0.1:8000&#39;
+powercontext doctor zcode
+```
+
+模型配置完成后，cli 也可以运行普通项目提示词。路径和工作目录按实际环境替换：
+
+```powershell
+node $env:zcode_cli_bin --cwd &#39;c:\work\my-project&#39; --mode plan --no-color `
+  --prompt &#39;这个项目以后采用先规划、多个 worker 实施、多个 review 检查的工作方式。请简要解释。&#39;
+```
+
+开源 cli 0.16.9 已完成真实模型下的采集、定时生成和全新会话召回。仓库还提供[可重复 cli 验收](https://github.com/oceanbase/powercontext/tree/master/integrations/zcode/acceptance)与 [skill 行为评测](https://github.com/oceanbase/powercontext/tree/master/evaluation/zcode_guidance)：前者核对宿主和 server 链路，后者检查普通编码、空搜索、写入失败和旧版本批准等行为。ci 中的可控模型结果与外部真实模型验收分别记录。
+
+远端 server 可以让不同机器上的客户端访问同一套项目上下文。已有的开源 cli 实测采用 ssh 端口转发、caddy https、私有 ca 与 bearer 鉴权：未鉴权请求被拒绝，鉴权请求和原生 mcp 成功，普通提示词也在远端 scope 中形成了可读 source。客户端保持证书校验，通过 `node_extra_ca_certs` 提供 node 所需的私有 ca 信任。
+
+这条路径验证的是经 ssh 转发的跨机器 https。远端监听端口的直接 https 接入仍需另行验收；部署说明见[连接远程 server](https://github.com/oceanbase/powercontext/blob/master/docs/zh/docs/operate/connect-remote-server.md)。
+
+## 验证完整旅程，而不只是插件
+
+zcode 继续负责当前任务，powercontext 为项目知识和工作交接提供独立的保存与读取路径。接入后的第一项实用检查，就是在普通对话里说明一条长期约束，确认它成为带来源的 memory，再让全新任务读到它。
+
+跑通之后，可以逐步把项目决策、协作偏好和交接里程碑放到合适的 scope 中。每次保存和召回都有对应记录，后续任务就能沿着这些证据继续推进工作。
+
+记忆集成最有说服力的地方，是让同一项工作真正跨过它想连接的边界：从一次对话，走到下一次对话。
+"><div class="featured-note"><div class="featured-copy"><p class="eyebrow">精选笔记 <span aria-hidden="true">↗</span></p><div class="note-meta"><span class="topic">智能体记忆</span><span class="meta-separator">/</span><span>约 11 分钟</span></div><h3><a href="/zh/posts/memory-across-sessions/">智能体的记忆，应当超越一次会话</a></h3><p>从一次跨任务召回出发，记录 PowerContext 的 ZCode 接入实践，并说明 Windows 安装、自动记忆、工作交接与排障方法。</p><a class="read-link" href="/zh/posts/memory-across-sessions/">阅读全文 <span aria-hidden="true">↗</span></a><time class="featured-date mono" datetime="2026-10-17">2026年10月17日</time></div><div class="memory-illustration" aria-hidden="true"><span class="diagram-label mono">上下文 / 跨越会话</span><div class="session-box"><span class="mono">会话 A</span><span class="session-lines"><i></i><i></i><i></i></span></div><div class="diagram-flow"><span>↓</span><div class="memory-box"><span class="memory-glyph">≋</span><span>记忆</span><small class="mono">持久化 · 召回</small></div><span>↓</span></div><div class="session-box second"><span class="mono">会话 B</span><span class="session-lines"><i></i><i></i><i></i></span></div><span class="diagram-bottom mono">开启新的对话。<br>延续同一条思路。</span></div></div></article><article class="note-item" data-topic-name="Privacy computing" data-search="keeping navigation state encrypted across control cycles an experiment in continuous encrypted navigation: ckks, a polynomial gru, persistent ciphertext state, and a 2 hz closed loop. privacy computing 
+moving a navigation model to a server can expose more than a map. laser observations, a goal direction, and the state accumulated along a route can all reveal information about the robot&#39;s surroundings. keeping those inputs encrypted turns an ordinary prediction into a computation that needs to keep going across control cycles.
+
+this experiment is about local navigation: predict linear and angular velocity for the next control period from laser readings, a relative goal, and the action currently being held. the part i wanted to understand was whether a policy with memory could run continuously while its hidden state stayed encrypted.
+
+the candidate discussed here is **k2 recovered / original trial1**, which completed 40 genuine fhe simulation episodes. “genuine” means that inference performed ciphertext arithmetic and bootstrapping. the environment was still ir-sim, with client and server tested on the same machine. a physical robot, ros, and a cross-machine service were not part of this experiment.
+
+## start with the privacy boundary
+
+homomorphic encryption lets an evaluator compute on ciphertexts and lets the private-key holder decrypt the result. ckks supports approximate numerical arithmetic, including encrypted addition, multiplication, and precision management. the [original ckks paper](https://eprint.iacr.org/2016/421.pdf) provides the background.
+
+the logical client holds the private key, encrypts observations and initial state, and decrypts the resulting action. the server has plaintext model parameters and evaluation material. it maintains the encrypted hidden state and memory projection without decrypting them during inference.
+
+```text
+laser / goal / currently held action
+    -&gt; client preprocessing and encryption
+    -&gt; encrypted server policy + recurrent ciphertext state
+    -&gt; client action decryption
+    -&gt; execution at the next control boundary
+```
+
+preprocessing and action execution remain on the client side. the benchmark also reads plaintext observations to run an independent reference and check numerical agreement. that is validation infrastructure, not a production server&#39;s privacy boundary. protecting model weights and authenticating a malicious server&#39;s computation are outside the current implementation.
+
+## the input includes the action already running
+
+each observation has 41 dimensions:
+
+| input | dimensions | meaning |
+| --- | --- | --- |
+| laser sectors | 36 | clip 180 rays to 0–7 meters, take the minimum of each group of five, then divide by 7 |
+| relative goal distance | 1 | `min(distance / 10, 1)` |
+| relative goal direction | 2 | `cos(angle)` and `sin(angle)` |
+| held action | 2 | the normalized linear and angular commands currently being executed |
+
+the final two dimensions matter. while a new action is being calculated, the environment continues executing the old command. the input must describe the action actually held during that interval. substituting a newly predicted action that has not executed would change the causal order.
+
+the network produces two normalized action values. the client clips them and maps them to velocities:
+
+```text
+a0, a1 = clip(action, -1, 1)
+linear_velocity  = 0.25 * (a0 + 1)  m/s
+angular_velocity = a1               rad/s
+```
+
+the default ranges are 0–0.5 m/s and −1–1 rad/s. clipping happens on the execution side, not inside the encrypted circuit. ciphertext correctness checks compare the output before clipping, so clipping cannot conceal a circuit error.
+
+## fast observations, slower memory
+
+a recurrent network carries work from one frame into the next. this candidate uses a small two-rate network: a 41-to-32 encoder, a 16-dimensional gru hidden state, a 32-dimensional action-head intermediate, and two output values. there are 5,378 neural parameters, including 1,024 in the fast path.
+
+the public period is `k=2`, with frames numbered from zero. every frame encodes a fresh observation. even frames update the gru and memory projection; intervening frames reuse them:
+
+```text
+e_t = p_enc(w_enc x_t + b_enc)
+
+if t mod 2 == 0:
+    h_t = polygru(e_t, h_previous)
+    m_t = w_head h_t + b_head
+else:
+    h_t = h_previous
+    m_t = m_previous
+
+a_t = p_out(w_out p_head(m_t + v e_t) + b_out)
+```
+
+here `h` is the recurrent state and `m` is its projection into the action head. the fast path `v e_t` reads every new observation, so an intervening frame can still change the action. it defers the memory update rather than repeating the previous command.
+
+at a 2 hz action rate, memory updates at 1 hz. increasing k changes the timing of information reaching the policy and generally requires retraining and validation. it is not a performance switch that leaves the model unchanged. this candidate also does not retain an intervening frame&#39;s encoding for the next gru update; two-frame fusion is a separate implementation with separate results.
+
+### match the gru convention first
+
+the implementation follows pytorch&#39;s reset-after convention. in the candidate state, the reset gate multiplies the hidden projection and its bias:
+
+```text
+n_t = p_n(w_in e_t + b_in
+          + r_t ⊙ (w_hn h_previous + b_hn))
+```
+
+moving the gate to `r_t ⊙ h_previous` before that projection would produce a different network. native pytorch, a handwritten forward pass, and the independent numpy reference need to agree before encrypted execution enters the picture.
+
+## translate the network into ciphertext arithmetic
+
+### replace activations with fixed polynomials
+
+the circuit replaces tanh and sigmoid with frozen chebyshev polynomials. coefficients and domain radii are stored together in configuration:
+
+```text
+p(s) = σ c_j t_j(s / r)
+```
+
+| location | degree | cost in this packed evaluator |
+| --- | --- | --- |
+| encoder, r/z gates, candidate, output | 31 | 5 limbs |
+| head | 15 | 4 limbs |
+
+those costs belong to this balanced chebyshev evaluation plan, including plaintext coefficient multiplications at its leaves. they are not a universal formula for polynomial circuits. each activation also has its own coefficients and radius.
+
+normalization constants `w/r` and `b/r` are folded into the plaintext affine parameters beforehand. the domain remains a model constraint: the server cannot inspect an encrypted value to detect an excursion, and there is no online plaintext clipping layer. no excursions on sampled trajectories would not establish a bound for every possible input.
+
+### logical slots and ring dimension are different
+
+the actor uses 64 logical slots with ring dimension 65,536. the former describes this packing layout; the latter is a cryptographic parameter.
+
+observations occupy the first 41 slots, encoding and memory projection the first 32, and hidden state the first 16. the r/z gates occupy separate windows and use vector coefficients in one packed polynomial call. a 32-slot rotation then aligns z. this layout determines the rotations, projections, and evaluation material the application needs.
+
+matrix projections use `bsgs_hoisted` with baby step 8. several projections of the same encoding can share baby rotations and decomposition work, while still performing their distinct output matrix multiplications. these details determine how small a small neural network really is under encryption.
+
+## refresh the state where recurrence can continue
+
+a continuous policy needs more than a valid single-frame output: it must leave usable ciphertext state for the next update. on an update frame, this circuit refreshes one hidden ciphertext after the complete gru, then computes the memory projection from it.
+
+bootstrapping restores capacity for further encrypted computation without giving the evaluator the private key. the [openfhe ckks bootstrapping example](https://openfhe-development.readthedocs.io/en/latest/api/program_listing_file_pke_extras_ckks-bootstrap.cpp.html) illustrates the basic flow. the numbers below belong to this experiment&#39;s backend: `cur_limbs` is the current limb count, not multiplication depth already consumed.
+
+| stage | output limbs |
+| --- | --- |
+| observation input | 21 |
+| after input affine and encoder polynomial | 15 |
+| after the full gru update | 2 |
+| after hidden-state bootstrapping and alignment | 15 |
+| memory projection / fast-path projection | 14 |
+| after the head polynomial | 10 |
+| after final affine and output polynomial | 4 |
+
+the refreshed `h15` serves both the next recurrence and the current action head. intervening frames retain `h15` and `m14`, computing a fresh encoding and action. action computation creates temporary ciphertexts instead of writing lower-level results back to those caches. reading the cache therefore does not consume its level on every frame.
+
+the two frame types also perform different amounts of work. these counts exclude the operations inside bootstrapping:
+
+| operation | update frame | intervening frame |
+| --- | --- | --- |
+| matvec | 8 | 3 |
+| ciphertext × ciphertext | 88 | 48 |
+| ciphertexts bootstrapped | 1 | 0 |
+
+intervening frames avoid the gru and refresh, but still run the encoder and action head. total cost does not simply halve.
+
+## a half-second period needs a real clock
+
+physics advances at 20 hz. every ten physics steps produce a control boundary, giving a 2 hz control rate. after frame t is sampled, the robot keeps the old command; a timely prediction starts executing after the next boundary.
+
+```text
+0.5t seconds: sample an observation and compute a_t
+    -&gt; continue executing the old command this period
+0.5(t+1) seconds: check whether a_t arrived by the deadline
+    -&gt; execute it, or hold the old command and record a miss
+```
+
+the initial held action is `[-1, 0]`, which maps to a stop. the worker accepts only commands with the same `stream_id`, a source frame equal to the current frame minus one, and a receive time no later than the deadline. expired actions are not applied at some later boundary.
+
+an accelerated plaintext loop can simulate this causal order. the wall-clock test additionally uses an independent simulation process and `time.monotonic()` to check deadlines. a miss is determined by when the worker actually receives an action, not merely when the parent sends it.
+
+holding the old action is a timing rule. a physical robot still needs a separate policy for slowing, stopping, and recovering during network loss or repeated missed deadlines.
+
+## advancing state needs a commit boundary
+
+the encrypted actor should not be reconstructed for every frame. a stream starts with encrypted initial state and advances through monotonically increasing frame numbers:
+
+```python
+actor.reset_stream(stream_id, encrypted_h0)
+result = actor.step(
+    encrypted_observation,
+    stream_id=stream_id,
+    frame_id=0,
+)
+encrypted_action = result[&quot;action&quot;]
+```
+
+this illustrates the call relationship and omits context and key preparation. even an all-zero initial hidden state must be supplied as a valid encrypted `h0`. subsequent frames reuse the actor instead of resetting it.
+
+an update frame first computes candidate hidden state and memory projection locally. only after the full action head succeeds does it commit `hidden`, `memory_head`, and `next_frame` together. an output-layer exception leaves persistent state and the frame number unchanged, allowing that frame to be retried.
+
+gpu work already performed is not rolled back. after `step()` succeeds, a client decoding or message-delivery failure does not automatically restore old state or obtain a cached response to a duplicate request. internal commitment, result delivery, and action execution are distinct events.
+
+## what the 40 episodes establish
+
+the candidate archive records 40 genuine fhe episodes, 1,362 frames, and 690 refreshes. refreshes are counted as `ceil(t/k)` per episode and then summed, rather than by dividing the total frame count by two.
+
+| local processing time | mean |
+| --- | --- |
+| all frames | 129.55 ms |
+| update frames | 187.22 ms |
+| intervening frames | 70.34 ms |
+
+local processing time adds observation encryption, the complete encrypted actor call, and action decryption/extraction. it excludes initialization, warmup, and reference checks, and is not cross-machine network latency. this set of 2 hz episodes had no missed action deadlines. a roughly 130 ms mean still does not qualify a higher control rate: changing the rate changes policy timing and environmental feedback too.
+
+completing 40 test episodes also does not mean all 40 reached the goal. navigation quality needs arrival, collision, timeout, clearance, and path-cost evidence. ciphertext runtime or numerical agreement cannot supply a success rate.
+
+### keep validation in separate layers
+
+| comparison | question |
+| --- | --- |
+| pytorch, handwritten forward, numpy | do gate order, biases, and recurrent state agree? |
+| exact activations and plaintext polynomials | how does approximation change actions, state, and closed-loop behavior? |
+| fhe and the same-weight, same-coefficient reference | are arithmetic, packing, and level planning correct? |
+| frame ordering, reset, and failure retries | do persistent state and caches advance correctly? |
+| full episodes and the actual clock | are navigation quality, action deadlines, and physics timing acceptable? |
+
+warmup checks action and hidden state using a nonzero private `h0`. the normal closed loop decrypts only actions and compares against a polynomial reference on that episode&#39;s own observation sequence. the reference does not take over control, and policies are not required to remain frame-for-frame identical after their trajectories diverge.
+
+## the next work is at the system boundary
+
+this is a continuous experimental system with specific dimensions, packing, and timing rules. changing weights, polynomial degrees, hidden dimensions, or k requires renewed numerical, level, trajectory, and wall-clock checks. replacing a file does not establish equivalence.
+
+the final lattice-security estimate is not complete, so these parameters should not be presented as a fully audited 128-bit deployment configuration. a cross-machine ciphertext protocol, multi-session scheduling, ros integration, and state synchronization after network failure also remain future work.
+
+what i want to retain from this experiment is the whole chain: how the model accumulates memory, how the circuit leaves encrypted state usable for further computation, and when the execution side adopts an action. aligning those three is a useful start toward a privacy-computing application that can keep running.
+ 让导航在密文中继续运行 从 ckks、多项式 gru 到 2 hz 闭环，记录一次让导航策略保留密文记忆、持续处理新观测的实验。 隐私计算 
+把导航模型放到服务端运行，传过去的往往不只是一张地图。激光观测、目标方向，以及沿途积累的状态，都可能带出机器人所在环境的信息。如果希望服务端帮忙计算，同时让这些输入保持加密，问题就从一次普通推理变成了一段需要持续推进的密态计算。
+
+这次实验做的是局部导航：根据激光、相对目标和当前保持的动作，预测下一控制周期的线速度与角速度。我更关心的，是带记忆的策略能不能在多个控制周期里连续运行，隐藏状态一直留在密文中。
+
+下面以 **k2 recovered / original trial1** 这个候选为主线。它完成了 40 场真实 fhe 仿真闭环。先说清楚这里的“真实”：推理执行了密码算术与自举，环境仍然是 ir-sim；客户端与服务端在同机测试，尚未接入真实机器人、ros 或跨机器服务。
+
+## 先把隐私边界说清楚
+
+同态加密允许计算方直接处理密文，再由持有私钥的一方解密结果。这里采用的 ckks 面向近似数值运算，支持密文上的加法、乘法和相应的精度管理；背景可以从 [ckks 原始论文](https://eprint.iacr.org/2016/421.pdf)看起。
+
+在这个系统的逻辑分工里，客户端持有私钥，负责观测和初始状态加密，以及最终动作解密。服务端持有明文模型参数与评估材料，持续维护密文隐藏状态和记忆投影，推理期间不需要解密它们。
+
+```text
+激光 / 目标 / 当前保持动作
+    → 客户端预处理与加密
+    → 服务端密态策略 + 密文递归状态
+    → 客户端解密动作
+    → 下一控制周期执行
+```
+
+预处理和动作执行仍在客户端侧。基准程序还会访问明文观测，用来运行独立参考、核对数值。这部分是验证设施，不能直接当成生产服务端的隐私边界。当前目标也不包含隐藏模型权重，或证明恶意服务端一定正确执行了计算。
+
+## 导航输入里，还有正在执行的动作
+
+每帧输入有 41 维，组成并不复杂：
+
+| 输入 | 维度 | 含义 |
+| --- | --- | --- |
+| 激光扇区 | 36 | 180 条射线裁剪到 0–7 米，每 5 条取最小值，再除以 7 |
+| 相对目标距离 | 1 | `min(distance / 10, 1)` |
+| 相对目标方向 | 2 | `cos(angle)` 与 `sin(angle)` |
+| 当前保持动作 | 2 | 正在执行的归一化线速度与角速度 |
+
+最后两维很重要。模型计算新动作时，环境还在执行旧命令，所以输入应当包含这段时间里真正保持的动作。把刚预测、尚未执行的新动作放进去，会改掉控制的因果顺序。
+
+网络输出两维归一化动作。客户端先裁剪，再映射到速度：
+
+```text
+a0, a1 = clip(action, -1, 1)
+linear_velocity  = 0.25 * (a0 + 1)  m/s
+angular_velocity = a1               rad/s
+```
+
+默认范围分别是 0–0.5 m/s 和 −1–1 rad/s。裁剪由执行侧完成，密态电路没有执行这一步。核对密码计算时，比较的是裁剪前输出，避免让裁剪把电路误差藏起来。
+
+## 快观测，慢记忆
+
+递归网络的麻烦在于，上一帧留下的状态还要参与下一帧计算。这个候选采用一个很小的快慢网络：41 维输入编码成 32 维，gru 隐藏状态为 16 维，动作头中间层为 32 维，最后输出两个动作值。神经参数共 5,378 个，其中快路径占 1,024 个。
+
+公开周期设为 `k=2`，帧号从 0 开始。每帧都编码新观测，偶数帧更新 gru 和记忆投影，间隔帧复用它们：
+
+```text
+e_t = p_enc(w_enc x_t + b_enc)
+
+if t mod 2 == 0:
+    h_t = polygru(e_t, h_previous)
+    m_t = w_head h_t + b_head
+else:
+    h_t = h_previous
+    m_t = m_previous
+
+a_t = p_out(w_out p_head(m_t + v e_t) + b_out)
+```
+
+`h` 是递归状态，`m` 是它通往动作头的投影。快路径 `v e_t` 每帧读取新观测，因此间隔帧依然可以改变动作。它只是暂缓更新记忆，并非重复上一条控制命令。
+
+在 2 hz 动作频率下，这相当于 1 hz 更新记忆。改大 k 会改变策略看到信息的时间关系，通常需要重新训练和验证，不能把它当成一个不影响模型的性能开关。当前间隔帧的编码也没有保留到下一次 gru 更新；两帧融合属于另一种实现，不能混用结果。
+
+### gru 公式也要对齐
+
+实现采用 pytorch gru 的 reset-after 约定。候选状态中的 reset 门作用在隐藏投影及其偏置之后：
+
+```text
+n_t = p_n(w_in e_t + b_in
+          + r_t ⊙ (w_hn h_previous + b_hn))
+```
+
+这里不能换成先计算 `r_t ⊙ h_previous`、再做隐藏投影。移植时看起来相似的公式，可能已经对应不同的网络。原生 pytorch、手写前向与独立 numpy 参考因此需要先对齐。
+
+## 把网络改写成密文上的计算
+
+### 激活函数换成固定多项式
+
+这条电路把 tanh 和 sigmoid 换成冻结的 chebyshev 多项式，系数与定义域半径一起保存在配置中：
+
+```text
+p(s) = σ c_j t_j(s / r)
+```
+
+| 位置 | 多项式次数 | 当前打包评估消耗 |
+| --- | --- | --- |
+| encoder、r/z 门、candidate、output | 31 | 5 个 limbs |
+| head | 15 | 4 个 limbs |
+
+这是当前平衡 chebyshev 求值实现的成本，包含叶子的明文系数乘法，不是所有多项式电路都通用的公式。各激活的系数和半径也不相同。
+
+归一化常量 `w/r`、`b/r` 预先折进明文仿射参数，省去在线的额外归一化。定义域则仍然约束着模型：服务端无法直接读密文判断是否越界，也没有一层明文裁剪兜底。采样轨迹没越界，并不能证明任意输入都在范围内。
+
+### 64 个逻辑槽，不是环维度
+
+当前 actor 使用 64 个逻辑槽，环维度为 65,536。前者描述这套打包布局，后者属于密码参数，不能混为一谈。
+
+观测占前 41 槽，编码与记忆投影占前 32 槽，隐藏状态占前 16 槽。r/z 两路门放在不同窗口，使用向量系数在一次打包多项式调用中评估，再旋转 32 槽把 z 对齐。布局直接决定了哪些旋转、矩阵投影和密钥材料是必需的。
+
+矩阵投影采用 `bsgs_hoisted`，baby step 为 8。同一份编码的多组投影可以共享 baby rotations 与分解工作，但各自的输出矩阵乘法仍然要执行。这些细节决定了一个“小网络”在密态下究竟有多小。
+
+## 把自举放在能继续递归的位置
+
+持续运行不能只盯着单帧输出。gru 完成后，还得留下足够可用的密文状态供下一次递归使用。这里在更新帧结束 gru 后刷新一份隐藏状态，再用它计算记忆投影。
+
+自举是在密文上恢复后续计算预算的过程，不要求服务端拿到私钥。想对照基本流程，可以看 [openfhe 的 ckks 自举示例](https://openfhe-development.readthedocs.io/en/latest/api/program_listing_file_pke_extras_ckks-bootstrap.cpp.html)。以下数值则来自本实验后端的 `cur_limbs`，表示当前 limbs 数，不是已经消耗的乘法深度。
+
+| 阶段 | 输出 limbs |
+| --- | --- |
+| 观测输入 | 21 |
+| 输入仿射与 encoder 多项式后 | 15 |
+| 完整 gru 更新后 | 2 |
+| 隐藏状态自举并对齐后 | 15 |
+| 记忆投影 / 快路径投影 | 14 |
+| 动作头多项式后 | 10 |
+| 最终仿射与输出多项式后 | 4 |
+
+刷新后的 `h15` 同时用于下次递归和当前动作头。间隔帧保留 `h15` 与 `m14`，只计算新编码和动作。动作计算产生新的临时密文，不把低层级结果写回缓存，因此读取缓存不会让它每帧继续掉层。
+
+两类帧的工作量也不一样。下面的计数不展开自举内部算子：
+
+| 操作 | 更新帧 | 间隔帧 |
+| --- | --- | --- |
+| matvec | 8 | 3 |
+| 密文 × 密文 | 88 | 48 |
+| 自举密文数 | 1 | 0 |
+
+间隔帧省下 gru 与自举，但编码和动作头仍然存在，整体成本不会简单除以二。
+
+## 0.5 秒的周期，要按真实时钟算
+
+环境以 20 hz 推进物理仿真，每 10 个物理步进入一次控制边界，也就是 2 hz。第 t 帧采样之后，机器人继续保持旧动作；新预测若及时到达，就在下一边界后开始执行。
+
+```text
+0.5t 秒：采样观测，开始计算 a_t
+    → 本周期继续执行旧命令
+0.5(t+1) 秒：检查 a_t 是否按时到达
+    → 合格则执行，否则保持旧命令并记录漏期
+```
+
+初始保持动作是 `[-1, 0]`，映射后为停车。worker 只接受同一 `stream_id`、来自当前帧减一、且接收时间不晚于截止期的命令。过期动作不会留到更晚的边界补执行。
+
+“加速明文闭环”可以模拟相同的先后关系；实际时钟测试还会用独立仿真进程和 `time.monotonic()` 检查截止期。判断是否漏期，要看 worker 真正收到动作的时间，只看父进程什么时候发送还不够。
+
+保持旧动作是一项时序规则。真实机器人在断网或持续漏期时应怎样减速、停车和恢复，需要另外设计。
+
+## 状态推进，也需要提交边界
+
+密态 actor 不应该每一帧重新构造。一个 stream 从加密初始状态开始，帧号单调递增：
+
+```python
+actor.reset_stream(stream_id, encrypted_h0)
+result = actor.step(
+    encrypted_observation,
+    stream_id=stream_id,
+    frame_id=0,
+)
+encrypted_action = result[&quot;action&quot;]
+```
+
+这是调用关系示意，不包含密码上下文和密钥准备。即使初始隐藏状态全零，也需要提供合法的加密 `h0`。后续帧继续使用同一个 actor，不能每帧 reset。
+
+更新帧先在局部变量里算候选状态和记忆投影，完整动作头成功后，才一起提交 `hidden`、`memory_head` 与 `next_frame`。如果输出层抛异常，旧状态和帧号保持不变，可以重试同一帧。
+
+但 gpu 已经做过的工作不会回滚。`step()` 成功后，如果客户端解码或消息发送失败，当前实现也不会自动恢复旧状态，或替重复请求缓存先前响应。actor 内部提交、结果送达和动作生效，是三个需要分别处理的事件。
+
+## 40 场闭环，能说明到哪一步
+
+这组候选的归档记录了 40 场真实 fhe 闭环、1,362 帧，以及 690 次刷新。刷新次数按每个回合分别计算 `ceil(t/k)` 再相加，不能把所有回合的总帧数直接除以二。
+
+| 本地处理时间 | 平均值 |
+| --- | --- |
+| 全部帧 | 129.55 ms |
+| 更新帧 | 187.22 ms |
+| 间隔帧 | 70.34 ms |
+
+这里的本地处理时间是单帧加密、完整密态 actor 调用、动作解密与提取三者相加，排除了初始化、预热和参考核验。它不是跨机器网络延迟。该组 2 hz 闭环没有动作漏期，但约 130 ms 的平均值也不能直接证明更高控制频率可用；控制频率一变，策略时序和环境反馈都会变化。
+
+另外，“执行了 40 场”并不等于“40 场全部成功到达”。导航表现还要看碰撞、超时、净空和路径代价，不能从密码计算时间或数值精度推导成功率。
+
+### 验证需要分层
+
+| 验证对象 | 要回答的问题 |
+| --- | --- |
+| pytorch、手写前向、numpy | gru 门顺序、偏置和递归状态是否一致 |
+| 精确激活与多项式明文 | 近似对动作、状态和闭环造成什么变化 |
+| fhe 与同权重同系数参考 | 密码算术、打包和层级计划是否正确 |
+| 帧序、复位与失败重试 | 持久状态和缓存能否持续推进 |
+| 完整导航回合与实际时钟 | 导航质量、动作漏期和物理推进是否满足要求 |
+
+预热会用非零私有 `h0` 检查动作和隐藏状态。正常闭环只解密动作，并与该回合自身观测序列上的多项式参考比较。参考没有接管控制，也不要求不同策略在轨迹分叉后还能逐帧一致。
+
+## 接下来要补的，是系统边界
+
+目前得到的是一个在既定维度、打包布局和时间协议下持续运行的实验系统。换权重、换多项式次数、改隐藏维度或 k，都需要重新检查数值、层级、完整轨迹与实际时钟，不能只替换一份文件就假设等价。
+
+密码参数的最终格安全估计尚未完成，所以这组配置也不应直接标成经过完整 128-bit 安全审计的部署配置。跨机器密文协议、多会话调度、ros 接口与网络失败后的状态同步，同样仍是后续工作。
+
+对我来说，这次实验最值得保留的是一条完整的链路：模型怎样积累记忆，电路怎样留下可继续计算的密文状态，执行端又在什么时候采用动作。把这三件事对齐，才算开始接近一个能持续运行的隐私计算应用。
+"><div class="note-row"><span class="note-number mono">02</span><div><div class="note-meta"><span class="topic">隐私计算</span><span class="meta-separator">/</span><time datetime="2026-10-15">2026年10月15日</time><span class="meta-separator">/</span><span>约 9 分钟</span></div><h3><a href="/zh/posts/encrypted-recurrent-navigation/">让导航在密文中继续运行</a></h3><p>从 CKKS、多项式 GRU 到 2 Hz 闭环，记录一次让导航策略保留密文记忆、持续处理新观测的实验。</p><a class="read-link" href="/zh/posts/encrypted-recurrent-navigation/">阅读笔记 <span aria-hidden="true">↗</span><span class="sr-only">: 让导航在密文中继续运行</span></a></div></div></article><article class="note-item" data-topic-name="Developer tools" data-search="i kept hearing about jev, so i built a dsh plugin what caught my attention about typesafe jev, and how i connected its small, typed decisions to deepseek harness. developer tools 
+jev has been coming up quite a bit lately. the part that made me stop and read was that it doesn&#39;t generate text. after spending so much time around models that write code and explain their reasoning, a model built around returning a decision felt worth a closer look.
+
+typesafe introduced it on september 15 as its first public system one model. the [launch post](https://typesafe.ai/blog/introducing-system-one-models-and-jev) talks about fast decisions that software can use directly. i was curious about the practical side: where would i actually put one of those calls in an agent?
+
+that became [dsh-jev-plugin](https://github.com/jackie-cqz/dsh-jev-plugin), a small plugin that lets a deepseek harness agent call jev.
+
+## what does it decide?
+
+think of a support message. before writing a reply, you might want to know which team should handle it, whether it sounds urgent, or where it falls on a severity scale. those questions have a small, defined answer space.
+
+jev takes the relevant information as `state`, along with a set of typed questions. the three primitives used by this plugin are:
+
+- `noul`: the probability that a statement is true, from 0 to 1.
+- `choice`: a selection from named options, with a probability distribution and confidence.
+- `score`: a score against ordered levels, also with a distribution and confidence.
+
+the [typesafe documentation](https://docs.typesafe.ai/) gives the full model of these requests. what appeals to me is how directly the answers fit into code: select a branch, rank a few candidates, or leave an ambiguous case for review.
+
+i wouldn&#39;t read “type-safe” as “always right.” an answer can have exactly the expected structure and still be a poor judgment. that distinction matters once the result starts changing what an agent does.
+
+## giving dsh another useful tool
+
+[deepseek harness](https://github.com/deepseek-ai/deepseek-harness) has a plugin architecture, which gave me a convenient place to start. i packaged the integration separately and used `dsh.bundle` to add a `tool-jev` entry to a profile.
+
+the agent&#39;s existing language model continues to handle the conversation and its work. it gets two additional tools: `jev_decide` for one question, and `jev_evaluate` for several questions or more detailed criteria.
+
+the call path is fairly short:
+
+```text
+dsh agent
+  -&gt; jev_decide / jev_evaluate
+  -&gt; shared jev service
+  -&gt; typesafe /v1/systemone
+  -&gt; structured result returned to dsh
+```
+
+inside the plugin, `ctx.tools.register(...)` registers the tools against a shared jev service. that service handles the request path, including configuration, cancellation, timeouts, and retries. keeping those details together means the two tools don&#39;t grow separate versions of the same http code.
+
+## start with one clear question
+
+here is an example of the arguments an agent could pass to `jev_decide`:
+
+```json
+{
+  &quot;state&quot;: &quot;the customer says their payment failed twice.&quot;,
+  &quot;question&quot;: &quot;which team should handle this request?&quot;,
+  &quot;kind&quot;: &quot;choice&quot;,
+  &quot;options&quot;: [&quot;billing&quot;, &quot;technical&quot;, &quot;sales&quot;]
+}
+```
+
+`state` supplies the material to judge. `question` says what to judge, and `options` bounds the answer. the plugin turns this into jev&#39;s native `questions` map, puts the question under `decision`, and sends it to `https://api.typesafe.ai/v1/systemone`.
+
+the result comes back to dsh with `model`, `answer`, and `usage`. i keep the complete json and add a short readable summary. the web client can also display a result card with the selected label, probabilities, or score, so inspecting a decision doesn&#39;t require digging through a large tool response.
+
+when the same input needs several judgments, `jev_evaluate` accepts the native question map. for example, a support message can be checked for department and urgency in one request. i would still phrase them as separate, specific questions.
+
+there is another small but useful piece: the bundled `jev-decisions` skill. registering a tool makes it available; the skill gives the agent guidance on when to reach for it and how to read the result. otherwise, it is quite easy to install a decision tool and continue doing every classification in the main model.
+
+## the profile is easy to overlook
+
+for a local source installation, the plugin directory first needs `npm ci --legacy-peer-deps`. with dsh already installed, i use a separate web profile and provide `typesafe_api_key` to the process that starts it:
+
+```sh
+export typesafe_api_key=&quot;your-typesafe-api-key&quot;
+dsh --profile jev-dev --from-default-profile web --dump-config
+dsh plugin --profile jev-dev add /absolute/path/to/dsh-jev-plugin
+dsh --profile jev-dev
+```
+
+the path in that example needs to be replaced with the actual checkout. in powershell, the environment-variable line becomes `$env:typesafe_api_key = &quot;your-typesafe-api-key&quot;`.
+
+the web-profile initialization is for a fresh profile name. adding a plugin directly to a new name creates a basic profile; it doesn&#39;t also turn on the web application. an existing web profile can skip that initialization. this is an easy detail to miss when all you want is to see the first result card.
+
+the plugin defaults to `jev-latest`. `/jev-status` reports its configuration and activity, which helps distinguish a missing key from an integration that has loaded but hasn&#39;t been called. the [project readme](https://github.com/jackie-cqz/dsh-jev-plugin#readme) carries the installation details as dsh evolves.
+
+## a check before a tool runs
+
+once the explicit tools were in place, i also added an optional check at dsh&#39;s `tools/pre-execute` hook. it sends the selected tool&#39;s name and arguments to jev for a risk score, then uses configured bands to allow the call, ask for approval, or deny it.
+
+that hook is off by default. enabling it adds a remote evaluation to tool execution, and its default error behavior is to allow the call. both choices need to be understood before using it in a workflow. a model score also needs testing against ordinary development commands, where unnecessary interruptions are very noticeable.
+
+there is a separate, optional offline rule layer for known command patterns. it runs before the semantic check, so a call already refused by a rule doesn&#39;t spend a jev request reaching the same outcome. i still treat these as aids for a workflow; permissions and isolation have their own jobs to do.
+
+## what i want to try next
+
+the question i keep coming back to is which small judgments are worth pulling out of the main agent loop. classification and candidate scoring seem like reasonable starting points. arithmetic can stay in code, and a complicated investigation still needs the agent to gather evidence and reason through it.
+
+i also want to keep the input focused. the `state` is sent to typesafe and recorded in the dsh session, so passing the entire conversation by habit would be a poor default. usually the decision should be explainable from a much smaller piece of context.
+
+for now, the useful experiment is simple: give dsh a well-scoped question, inspect the answer distribution, and see whether it helps with the next action. my next step is to collect a small set of everyday cases and look at the awkward ones, especially where the result changes or the model is uncertain.
+
+the implementation discussed here is the [september 22 source snapshot](https://github.com/jackie-cqz/dsh-jev-plugin/tree/6589a6018ef1112957de7fa3f7e275e02e46d9cf).
+ 听说 jev 挺火，我给 dsh 接了个插件 最近留意到 typesafe jev，想试试这种只返回判断结果的模型，便写了一个接入 deepseek harness 的小插件。 开发工具 
+最近刷到几次关于 jev 的讨论。最吸引我的是一句话：它不生成文本。平时接触的模型大多忙着写代码、解释思路，突然看到一个专门返回判断结果的模型，还挺想看看它到底怎么用。
+
+typesafe 在 9 月 15 日发布了这个模型，把它叫作 system one。[发布文章](https://typesafe.ai/blog/introducing-system-one-models-and-jev)讲的是一种能让软件直接使用的快速决策能力。我看完最想试的是：把它放进一个 agent 里，能在哪些地方派上用场？
+
+于是就有了 [dsh-jev-plugin](https://github.com/jackie-cqz/dsh-jev-plugin)，让 deepseek harness 里的 agent 也能调用 jev。
+
+## 它到底在判断什么
+
+拿一条客服消息来说，正式回复之前，往往先要判断该交给哪个团队、用户是不是很着急、问题大概有多严重。这些问题的答案范围其实很小。
+
+jev 的用法是，把相关信息放进 `state`，再给它一组指定了类型的问题。这个插件接了三种基本类型：
+
+- `noul`：判断一句话成立的概率，返回 0 到 1 之间的数。
+- `choice`：从指定标签中选一个，同时返回概率分布和置信度。
+- `score`：按有序等级打分，同样带有概率分布和置信度。
+
+[typesafe 文档](https://docs.typesafe.ai/)里有完整说明。我感兴趣的是，这样的结果很容易接进代码：选一条分支，给几个候选排个序，或者把拿不准的情况留给人看。
+
+当然，类型正确和判断正确是两回事。结果即使完全符合接口格式，也可能判断错。一旦这个结果会影响 agent 接下来做什么，就得把这件事放在心上。
+
+## 想给 dsh 多接一件顺手的工具
+
+[deepseek harness](https://github.com/deepseek-ai/deepseek-harness) 的插件架构正好适合拿来做这个尝试。我把集成写成独立包，通过 `dsh.bundle` 给 profile 加入一个 `tool-jev` 条目。
+
+agent 原来使用的语言模型继续负责对话和执行任务，工具箱里增加两个入口：单个问题用 `jev_decide`，多个问题或需要详细判断标准时用 `jev_evaluate`。
+
+整个调用过程不长：
+
+```text
+dsh agent
+  -&gt; jev_decide / jev_evaluate
+  -&gt; shared jev service
+  -&gt; typesafe /v1/systemone
+  -&gt; structured result returned to dsh
+```
+
+代码里通过 `ctx.tools.register(...)` 注册工具，两个工具共用 jev service。配置、取消、超时和重试也放在这一层处理，省得两个工具各自维护一套 http 调用逻辑。
+
+## 先把一个问题说清楚
+
+比如让 agent 判断一条消息该交给哪个团队，传给 `jev_decide` 的参数可以是这样：
+
+```json
+{
+  &quot;state&quot;: &quot;the customer says their payment failed twice.&quot;,
+  &quot;question&quot;: &quot;which team should handle this request?&quot;,
+  &quot;kind&quot;: &quot;choice&quot;,
+  &quot;options&quot;: [&quot;billing&quot;, &quot;technical&quot;, &quot;sales&quot;]
+}
+```
+
+`state` 是要看的材料，`question` 说明要判断什么，`options` 则把答案范围列出来。插件会把这些参数整理成 jev 原生的 `questions` map，把问题放在 `decision` 这个键下面，再请求 `https://api.typesafe.ai/v1/systemone`。
+
+回到 dsh 的结果包含 `model`、`answer` 和 `usage`。我保留完整 json，同时加了一行方便阅读的摘要。web 端还可以显示结果卡片，把标签、概率或评分直接展示出来，看一次判断不用再翻一大段工具输出。
+
+同一段材料需要判断好几件事时，可以换成 `jev_evaluate`，直接传原生的问题集合。比如一次看客服消息的部门归属和紧急程度，但每个问题还是尽量问得单一、明确。
+
+另外还配了一份 `jev-decisions` skill。工具注册进去，只是让 agent 能用；skill 则补上什么时候值得用、拿到答案后怎么看的说明。否则很容易出现装了一个决策工具，最后所有分类还是主模型自己做的情况。
+
+## 真接起来，容易漏的是 profile
+
+从本地源码安装，先在插件目录运行 `npm ci --legacy-peer-deps`。已经装好 dsh 的话，可以单独建一个 web profile，把 `typesafe_api_key` 交给启动 dsh 的进程：
+
+```sh
+export typesafe_api_key=&quot;your-typesafe-api-key&quot;
+dsh --profile jev-dev --from-default-profile web --dump-config
+dsh plugin --profile jev-dev add /absolute/path/to/dsh-jev-plugin
+dsh --profile jev-dev
+```
+
+里面的路径要换成实际源码目录。如果用 powershell，设置环境变量那行改成 `$env:typesafe_api_key = &quot;your-typesafe-api-key&quot;`。
+
+初始化 web profile 那一步只给全新的名称做一次。直接往一个新 profile 名称里装插件，只会创建基础配置，并不会顺带启用 web 应用；已经有 web profile 就可以跳过初始化。急着看第一张结果卡片时，这个细节还挺容易漏。
+
+默认模型是 `jev-latest`。会话里的 `/jev-status` 可以看配置和调用情况，方便分清是没有读到 key，还是插件加载了、但根本没被调用。dsh 还在迭代，具体安装细节会继续放在[项目 readme](https://github.com/jackie-cqz/dsh-jev-plugin#readme) 里维护。
+
+## 工具执行前，也可以问它一下
+
+显式调用的工具接好后，我还加了一个可选检查，挂在 dsh 的 `tools/pre-execute` 上。把指定工具的名字和参数交给 jev 评估风险，再按配置决定放行、请求人工确认，还是拒绝。
+
+这个 hook 默认关闭。开启以后，执行工具会多一次远程判断；判断服务出错时，默认行为是放行。这两点要先想清楚。评分阈值也得拿日常开发命令试，正常操作总被打断，使用起来会很难受。
+
+此外还有一层独立、可选的离线规则，用来匹配已知的命令形态。它先于语义检查运行，已经被规则拒绝的调用，就不必再花一次 jev 请求得到相同结果。至于权限和隔离，仍然由各自的机制负责。
+
+## 接下来想多试几个日常场景
+
+我现在比较想搞清楚的是，哪些小判断值得从主 agent 循环里单独拿出来。分类、候选打分看起来适合作为起点。算术交给代码，复杂调查则继续让 agent 找材料、理清过程。
+
+输入也想尽量给得克制一点。`state` 会发送到 typesafe，并进入 dsh 会话记录，所以不应该习惯性地把整段聊天都塞过去。一个小判断，最好能从一小段相关上下文里说清楚。
+
+目前这个尝试就是：给 dsh 一个范围明确的问题，看看返回的概率分布，再观察它对下一步操作有没有帮助。接下来想攒一组日常样例，尤其看看那些结果会变化、模型拿不准的情况，实际用起来是什么感觉。
+
+文中对应的是 [9 月 22 日的代码版本](https://github.com/jackie-cqz/dsh-jev-plugin/tree/6589a6018ef1112957de7fa3f7e275e02e46d9cf)。
+"><div class="note-row"><span class="note-number mono">03</span><div><div class="note-meta"><span class="topic">开发工具</span><span class="meta-separator">/</span><time datetime="2026-09-22">2026年9月22日</time><span class="meta-separator">/</span><span>约 4 分钟</span></div><h3><a href="/zh/posts/jev-in-deepseek-harness/">听说 Jev 挺火，我给 DSH 接了个插件</a></h3><p>最近留意到 TypeSafe Jev，想试试这种只返回判断结果的模型，便写了一个接入 DeepSeek Harness 的小插件。</p><a class="read-link" href="/zh/posts/jev-in-deepseek-harness/">阅读笔记 <span aria-hidden="true">↗</span><span class="sr-only">: 听说 Jev 挺火，我给 DSH 接了个插件</span></a></div></div></article><article class="note-item" data-topic-name="Agent memory" data-search="from chat history to a task context package evidence-driven context in agentmeld: selecting active facts, upstream artifacts, and failure evidence so each attempt knows its task, its sources, and how to continue. agent memory 
+giving several agents the same transcript does not establish a shared understanding of the current task state.
+
+a user initially asks for a blue theme, then changes it to green. a ui agent writes a style guide. a frontend agent reports completion, but its build fails. the next agent needs to know which requirement applies, which design artifact to read, which files changed, and which acceptance checks remain unresolved.
+
+this is the context problem i have been working on in [agentmeld](https://github.com/jackie-cqz/agentmeld), a local group-chat workspace for ai teams powered by pi. it supports discussion, peer consultation, and task coordination when needed. for delegated execution, i want to supply a task-specific package with sources, status, and connections to execution evidence, instead of asking each receiver to reconstruct the group conversation.
+
+this note follows the task context compiler, fact records, output bindings, and verification pipeline. implementation details refer to the pinned source snapshot linked below. the todo scenario and example package illustrate the design; they are not measurements from a particular run.
+
+## preserve current state alongside summaries
+
+shortening history and clarifying current state are different jobs.
+
+a summary reduces repetitive discussion, but does not inherently express that green superseded blue. nor does it establish that a successful build followed a claim of repair. retelling an artifact can lose its identity and version. reducing a failure to “there was a problem earlier” removes a useful starting point for diagnosis.
+
+i therefore separate selection from compression: establish which materials apply to this attempt, then choose whether to carry content, structured state, or a reference. a summary remains useful as one possible source.
+
+## give each task attempt its own context package
+
+compilation begins with the task and execution identity. `taskid` identifies the work, `attemptid` distinguishes attempts, and `contextsnapshotid` identifies the compiled context. plan revision and assignee also belong to that identity.
+
+this distinguishes a previous failure of the same task from a similar problem elsewhere. evidence, artifact reads, and verification results need an attempt-level association rather than a connection inferred only from message order.
+
+| material | question it should answer |
+| --- | --- |
+| task and acceptance contract | what must this attempt deliver and report? |
+| active facts | which requirements and constraints still apply? |
+| upstream inputs and output bindings | which producer output resolves to which artifact? |
+| workspace snapshot and target paths | where are the files relevant to this work? |
+| previous failure and tool evidence | what happened, and why did it not pass? |
+| messages, summaries, retrieved history | which communication background helps? |
+
+candidates carry fields such as `sourcetype`, `sourceid`, `trustlevel`, task associations, path references, and token estimates. these turn “why give this material to this agent?” into a question about inspectable records.
+
+compilation produces more than a string. `taskcontextenvelope` carries identity, requirements, upstream inputs, included materials, failure context, budget, and a manifest. a renderer subsequently turns the envelope into model input.
+
+```text
+task + active facts + upstream bindings + prior attempt
+    -&gt; collect candidates
+    -&gt; qualify -&gt; classify -&gt; rank
+    -&gt; preserve metadata / externalize references
+    -&gt; pack within budget
+    -&gt; envelope + manifest -&gt; rendered prompt
+```
+
+## check eligibility before relevance
+
+a highly relevant message may no longer be valid. an artifact mentioned in an agent&#39;s completion claim does not become a trusted input merely because its title matches.
+
+qualification considers conversation and dependency scope, fact lifecycle, and upstream trust state. these checks depend on correct scope and metadata supplied by their callers; they do not automatically resolve every natural-language conflict.
+
+### lifecycle and source trust are separate axes
+
+the [fact registry](https://github.com/jackie-cqz/agentmeld/blob/9f2cfcf3d0b962acdd98dd80f0a9729e64075f23/src/server/context-facts/fact-service.ts) preserves canonical keys, sources, and supersession links. once a new value passes the relevant checks, it can replace an old `active` record, marking the previous record `superseded`.
+
+`active` describes lifecycle. labels such as `authoritative`, `verified`, and `reported` describe source trust. a currently active record may still be an extracted claim. inserting it into a fact table does not establish human confirmation or tool verification.
+
+green replacing blue depends on correctly recognizing and recording the update. historical messages may remain available, but retrieval similarity should not grant them authority over the currently confirmed constraint.
+
+### scores express priority rather than correctness
+
+eligible candidates enter deterministic ranking. some additive rules in the [ranker](https://github.com/jackie-cqz/agentmeld/blob/9f2cfcf3d0b962acdd98dd80f0a9729e64075f23/src/server/task-context/relevance-ranker.ts) are:
+
+| condition | added score |
+| --- | --- |
+| explicitly required material | +1000 |
+| current task | +900 |
+| input from a direct dependency | +800 |
+| failure context | +780 |
+| target-path match | +650 |
+
+scores accumulate and remain subject to tier rules. failure context also belongs to the mandatory tier, so its treatment cannot be reduced to a 130-point advantage over path matches. these numbers are neither probabilities nor confidence judgments from another model call.
+
+## budget packing must preserve the task contract
+
+materials fall into mandatory, high-priority, optional, and forbidden categories. the objective, explicitly required materials, and retry failure context take priority. facts, upstream inputs, and workspace information compete for the remaining allocation under the policy.
+
+the [current packer](https://github.com/jackie-cqz/agentmeld/blob/9f2cfcf3d0b962acdd98dd80f0a9729e64075f23/src/server/task-context/context-packer.ts) includes mandatory items first, allocates 60% of the remaining budget to the high-priority group, then lets optional materials use subsequent room. this is an explainable grouped allocation, rather than a globally optimal selection algorithm.
+
+if mandatory material alone exceeds the budget, compilation returns a `blocked` envelope and execution reports `task_context_overflow`. it does not silently remove requirements and call the model anyway. budgeting must also reserve space for system instructions, tool schemas, output, and protocol overhead.
+
+module names can obscure implementation limits. `context-compressor` largely preserves structured content or lightweight metadata; it does not generally invoke a model to generate new semantic summaries. token counts are also estimates, and task budgeting still uses a fixed default window rather than an exact model-specific input calculation.
+
+at this stage, the practical mechanism is selection, tiering, references, and on-demand reading.
+
+## a reference is the start of a reading path
+
+an upstream style guide need not be repeated in full on every invocation. the package can carry its actual artifact id, version, producer task, and output key. the executor then uses `read_artifact` when it needs the body.
+
+an output key identifies what a task promised to deliver; an artifact id locates a real artifact. neither a task name nor a key such as `style_guide` should be guessed into an existing artifact id.
+
+several distinct states lie along this path:
+
+```text
+source exists
+    -&gt; candidate qualified
+    -&gt; item packed
+    -&gt; text or reference rendered
+    -&gt; model receives input
+    -&gt; artifact body read through a tool
+```
+
+the manifest&#39;s `included` flag records a packing decision. artifact-read records in context trace provide a separate observation. neither proves that the model understood or used the content.
+
+this distinction also matters for historical retrieval. fts5 hits can enter `retrieved_history` candidates and packing results, but the inspected [renderer](https://github.com/jackie-cqz/agentmeld/blob/9f2cfcf3d0b962acdd98dd80f0a9729e64075f23/src/server/task-context/context-renderer.ts) has no dedicated body section for that category. retrieval hits or inclusion counts alone therefore do not establish that those passages reached the model. rendering and delivery need inspection along the actual execution path.
+
+## deliver acceptance requirements to both sides
+
+evidence-driven context should not tell an agent only to implement a page, then reject its result against requirements it never received.
+
+`buildrequirements` carries target paths, expected outputs, required commands, evidence descriptions, and acceptance criteria into the envelope. the renderer emits the evidence contract. automatically checked contract items and acceptance items requiring a report must also align with the evaluator&#39;s treatment.
+
+[renderer regression tests](https://github.com/jackie-cqz/agentmeld/blob/9f2cfcf3d0b962acdd98dd80f0a9729e64075f23/src/server/task-context/context-renderer.test.ts) specifically check that these fields appear in the prompt. they exercise the data path rather than merely checking that fields exist in storage.
+
+after execution, the model submits claims through `report_task_result`. the runtime verifies them against persisted evidence. different records support different conclusions:
+
+| material | what it supports | what it does not establish |
+| --- | --- | --- |
+| an agent says “done” | a completion claim exists | every requirement is satisfied |
+| a command exits with code 0 | that invocation exited successfully | all functionality is correct |
+| file or artifact creation evidence | content was created or changed | business requirements are satisfied |
+| browser acceptance results | specified pages and interactions passed | unchecked paths are correct |
+
+verification constructs output bindings from artifact evidence and checks type, content, and contract requirements. a binding connects a producer&#39;s output key to a real artifact so downstream tasks can resolve their inputs. a casually written id in a report should not create that connection.
+
+## retries and handoffs preserve task state
+
+retry context should preserve the previous attempt, failed commands and error excerpts, evidence references, unmet criteria, and changed files. those records give a retry a concrete starting point.
+
+for the todo scenario, the receiver&#39;s materials might be summarized as follows. this is a reading illustration rather than a serialized envelope:
+
+```text
+goal: add category filtering and fix the previous build failure.
+active constraints: green theme; preserve existing task data.
+inputs: currently bound prd and style-guide artifact references.
+failure: previous build command, error excerpt, and evidence id.
+acceptance: build passes; filters work; existing data stays usable.
+next: read the relevant artifacts and files, then check current state.
+```
+
+previously passed checks are useful history, but related evidence may need renewal after files change. a past pass does not establish that the current version still passes.
+
+the same approach informs [task handoffs](https://github.com/jackie-cqz/agentmeld/blob/9f2cfcf3d0b962acdd98dd80f0a9729e64075f23/src/server/collaboration/handoffs.ts). their packages preserve the executed task contract, evidence references, upstream artifact versions, active-fact fingerprints, and relevant file fingerprints. human acceptance triggers freshness checks, while the runtime coordinates source teardown and a new receiving attempt.
+
+peer consultation has different semantics: it provides advice while responsibility stays with the source agent. a handoff transfers responsibility for unfinished work, and the receiver must still report results and pass verification. taking over one task does not automatically resume every downstream task in a failed plan.
+
+## context trace makes failure more specific
+
+when a result diverges from expectations, i want to answer inspectable questions first: did the material enter this snapshot, was it omitted for budget, was the upstream reference valid, was its body read, and which verification failed?
+
+context trace combines snapshots, manifests, upstream inputs, tool evidence, verdicts, and output bindings at the attempt level. warnings such as `unread_verified_input` and `output_binding_missing` help turn “the agent ignored the design” into specific diagnostic paths.
+
+a trace can display only what the system collects and persists. the current manifest primarily comes from packing. it should not be assumed to capture every qualification rejection, ranking reason, and final model input in full. observability needs its own complete data path, beyond a panel of attractive counts.
+
+## pi and the platform manage different scopes
+
+pi handles model interaction, the tool loop, and history within an execution. agentmeld handles team identities, task contracts, cross-task materials, and workspace collaboration. the task context compiler primarily serves delegated task launches and new attempts; ordinary discussion does not require creating a dag first.
+
+context is not recompiled for every generated token. the platform tracks supplements during execution. when an invocation must be replaced, it coordinates cleanup before organizing a new attempt around the updated requirements. a changed requirement and an old invocation still running are explicit states to reconcile.
+
+## establishing whether the design helps
+
+the repository includes [strategy configurations](https://github.com/jackie-cqz/agentmeld/blob/9f2cfcf3d0b962acdd98dd80f0a9729e64075f23/src/server/context-policy/strategy-registry.ts) for recent messages, summaries plus recent messages, evidence-aware context, and evidence-aware context with role contracts. it also has compiler, renderer, verifier, and handoff tests. these can check mechanism wiring; they do not establish which strategy performs better.
+
+a meaningful comparison needs controlled models, tasks, tools, budgets, and acceptance checks, with repeated trials. i would examine completion rates, obsolete constraints adopted, upstream artifact reads, unsupported claims, retries, token use, and duration, rather than only the reduction in package size.
+
+current limits belong in that evaluation: fts5 is full-text retrieval, supersession depends on correct updates, token estimation and rendering coverage need further work, and evidence supports only what was actually checked.
+
+the outcome i want is an execution that can clearly identify its present task, still-valid requirements, supporting materials, and the state it should carry into the next attempt when work fails.
+ 从聊天记录到任务材料包 agentmeld 的证据驱动上下文设计：围绕当前任务选择有效事实、上游产物与失败证据，让一次执行知道该做什么、依据什么，以及如何继续。 智能体记忆 
+在多 agent 系统里，让几个角色看到同一段聊天记录，并不意味着它们已经共享了同一个任务状态。
+
+用户最初要求蓝色主题，后来改成绿色；ui agent 写了风格指南，前端 agent 说已经完成，但构建失败了。下一位接手者真正需要知道的，是现在以哪条要求为准、该读取哪份设计稿、上次改了哪些文件，以及还有哪些验收没有通过。
+
+这是我在 [agentmeld](https://github.com/jackie-cqz/agentmeld) 里处理上下文时一直关心的问题。项目是一个基于 pi 的本地多 agent 群聊工作空间，支持讨论、同伴咨询与按需任务编排。对需要委派执行的任务，我希望提供一份有来源、有状态、能连接到执行证据的材料包，而不是让接手者重新阅读整段群聊。
+
+下面沿着 task context compiler、事实记录、产物绑定和验证链路展开。实现细节以文末链接的源码快照为参照；其中的 todo 场景与材料包示例用于说明设计，并非一次实际运行的测量报告。
+
+## 摘要之外，需要保留当前状态
+
+把历史变短，和把当前状态说清楚，是两种工作。
+
+摘要可以减少重复讨论，但它不会天然表达“绿色已经替代蓝色”，也不会自动证明“修复完成”之后确实有一次成功的构建。产物被口头转述时，还容易丢掉它的身份与版本；失败被压成一句“之前有问题”时，下一次执行也失去了定位入口。
+
+因此，我把上下文选择与文本压缩分开：先判断哪些材料对这次任务有效，再决定带正文、结构化状态还是读取引用。摘要仍然有用，但只是可能的材料来源之一。
+
+## 一次任务尝试，对应一份材料包
+
+编译器从当前任务和执行身份出发。`taskid` 表示正在做什么，`attemptid` 区分第几次尝试，`contextsnapshotid` 标识这次组织出的上下文；计划修订与执行者也属于这份身份。
+
+这样才能区分“同一个任务的上次失败”与“另一个任务里的相似问题”。失败证据、产物读取和验证结果，都需要落回对应的尝试，而不能只按消息出现的先后关联。
+
+| 材料 | 需要回答的问题 |
+| --- | --- |
+| 当前任务与验收契约 | 这次必须完成什么、怎样报告结果？ |
+| 当前有效事实 | 哪些要求与约束仍然生效？ |
+| 上游输入和输出绑定 | 依赖谁的哪项产出，具体是哪份产物？ |
+| 工作区快照与目标路径 | 去哪里找文件，本次改动涉及哪里？ |
+| 上次失败与工具证据 | 上次执行了什么，为什么没有通过？ |
+| 消息、摘要与历史检索 | 哪些沟通背景值得补充？ |
+
+候选材料带有 `sourcetype`、`sourceid`、`trustlevel`、关联任务、路径引用和 token 估算等字段。它们让“为什么把这项内容交给这个 agent”成为可检查的数据问题。
+
+编译结果也不只是一个字符串。`taskcontextenvelope` 同时承载任务身份、要求、上游输入、纳入材料、失败背景、预算与 manifest，之后再由 renderer 生成模型输入。
+
+```text
+task + active facts + upstream bindings + prior attempt
+    -&gt; collect candidates
+    -&gt; qualify -&gt; classify -&gt; rank
+    -&gt; preserve metadata / externalize references
+    -&gt; pack within budget
+    -&gt; envelope + manifest -&gt; rendered prompt
+```
+
+## 先检查资格，再计算相关性
+
+一条消息很像当前问题，不代表它仍然有效。一份 agent 自称完成的产物，也不能因为标题匹配就直接成为可信输入。
+
+资格检查考虑会话与任务依赖范围、事实生命周期以及上游输入的可信状态。这些检查依赖调用方提供正确的作用域和元数据，不能被理解为系统自动识别所有自然语言冲突。
+
+### 有效状态与来源可信度，是两条轴
+
+[fact registry](https://github.com/jackie-cqz/agentmeld/blob/9f2cfcf3d0b962acdd98dd80f0a9729e64075f23/src/server/context-facts/fact-service.ts) 对事实保留 canonical key、来源与替代关系。新的值通过相应检查后，可以把旧记录标为 `superseded`，再成为当前 `active` 的值。
+
+但 `active` 描述的是生命周期，`authoritative`、`verified`、`reported` 等描述来源可信度。一个仍然有效的记录，也可能只是模型提取出的声明；不能因为它进入事实表，就把它升级成用户确认或工具证明的事实。
+
+绿色替代蓝色的例子，依赖事实更新被正确识别并记录。相关历史仍可能保留在消息中，但不应该凭检索相似度覆盖当前已确认的约束。
+
+### 分数表达优先级，不表达正确率
+
+合格候选再进入确定性排序。[排序器](https://github.com/jackie-cqz/agentmeld/blob/9f2cfcf3d0b962acdd98dd80f0a9729e64075f23/src/server/task-context/relevance-ranker.ts) 中的部分加分规则如下：
+
+| 条件 | 加分 |
+| --- | --- |
+| 任务明确要求的材料 | +1000 |
+| 当前任务本身 | +900 |
+| 来自直接依赖的上游输入 | +800 |
+| 失败背景 | +780 |
+| 与目标路径匹配 | +650 |
+
+这些分数可以叠加，也受后续分层规则约束。失败材料还是必需层，不能简单理解成“只比路径匹配多 130 分”。它们没有概率含义，也不是一次额外模型判断给出的置信度。
+
+## 预算打包，需要保留任务契约
+
+材料分为必需、高优先、可选和禁止几类。任务目标、明确要求的材料与失败重试背景优先保留；事实、上游输入和工作区信息再按规则进入其余预算。
+
+[当前 packer](https://github.com/jackie-cqz/agentmeld/blob/9f2cfcf3d0b962acdd98dd80f0a9729e64075f23/src/server/task-context/context-packer.ts) 先装必需项，再为高优先组分配剩余预算的 60%，可选材料利用后续余量。这是可解释的分组打包规则，并不保证找到全局最优的材料组合。
+
+如果必需内容本身超出预算，编译器返回 `blocked`，执行路径报告 `task_context_overflow`，而不是删掉关键要求后继续调用模型。预算也需要为系统提示、工具 schema、输出和协议留出空间。
+
+这里有一个容易被名字掩盖的边界：`context-compressor` 目前大量保留原有结构化内容或轻量元数据，并没有普遍调用模型生成新的语义摘要。另一个边界是 token 数主要依赖估算，任务预算模块仍使用固定默认窗口，不能当作针对每个模型精确计算后的实际输入长度。
+
+这套设计现阶段的收益，更多来自选择、分层、引用和按需读取。
+
+## 从产物引用，到真正读到材料
+
+上游风格指南不必在每次调用中重复全文。材料包可以先携带真实的产物 id、版本、生产任务与输出键，执行者需要正文时，再使用 `read_artifact` 读取。
+
+输出键与产物 id 承担不同职责：前者说明任务承诺交付哪类输出，后者定位实际产物。不能把任务名或 `style_guide` 这样的键，猜成一个已经存在的 artifact id。
+
+同样重要的是，下面几个状态并不等价：
+
+```text
+source exists
+    -&gt; candidate qualified
+    -&gt; item packed
+    -&gt; text or reference rendered
+    -&gt; model receives input
+    -&gt; artifact body read through a tool
+```
+
+manifest 中的 `included` 记录打包选择；context trace 的产物读取记录提供另一层观察。两者都不是“模型已经理解并采用该内容”的证明。
+
+这也影响对历史检索能力的描述：当前 fts5 命中可以进入 `retrieved_history` 候选和打包结果，但所核对的 [renderer](https://github.com/jackie-cqz/agentmeld/blob/9f2cfcf3d0b962acdd98dd80f0a9729e64075f23/src/server/task-context/context-renderer.ts) 没有专门输出这一类别的正文段落。因此，不能仅凭检索命中数或纳入清单，就声称这些历史片段已经到达模型。渲染和传递仍需沿实际调用路径检查。
+
+## 验收要求，要同时到达模型与验证器
+
+证据驱动的上下文不能只告诉 agent “你要实现页面”，然后在结束时用它从未见过的要求判断失败。
+
+`buildrequirements` 将目标路径、预期输出、必需命令、证据说明和验收条目带进 envelope；renderer 再输出对应的 evidence contract。可以自动核验的契约项与需要报告的人工验收项，也要与验证端的处理方式对应。
+
+[渲染器回归测试](https://github.com/jackie-cqz/agentmeld/blob/9f2cfcf3d0b962acdd98dd80f0a9729e64075f23/src/server/task-context/context-renderer.test.ts) 专门检查这些字段是否真正出现在 prompt 中。这类测试验证的是整条数据路径，而不是只检查数据库里存在几个字段。
+
+执行后，模型通过 `report_task_result` 提交声明，运行时结合持久化证据验证。不同材料支持的结论必须分别看待：
+
+| 材料 | 可以支持什么 | 不能直接推出什么 |
+| --- | --- | --- |
+| agent 说“已经完成” | 有一份完成声明 | 要求全部满足 |
+| 命令退出码为 0 | 该次命令成功退出 | 所有功能正确 |
+| 文件或产物创建记录 | 对应内容被创建或修改 | 内容符合业务要求 |
+| 浏览器验收结果 | 指定页面和交互通过检查 | 未覆盖路径也正确 |
+
+验证器从产物证据构造输出绑定，并检查类型、内容及契约要求。绑定将上游的输出键连接到实际产物，供后续任务解析输入；它不应来自报告里随手写下的一个 id。
+
+## 失败与交接，延续的是任务状态
+
+失败后的上下文应保留上次 attempt、失败命令及错误摘录、关联证据、未通过的验收与已改文件。这样，“重试”才有明确的起点。
+
+回到 todo 场景，一份面向接手者的材料可以概括为下面这样。它是阅读示意，不是 envelope 的完整序列化格式：
+
+```text
+目标：完成分类筛选，并修复上次构建失败。
+有效约束：绿色主题，保留现有任务数据。
+上游：当前绑定的 prd 与风格指南产物引用。
+失败：上一尝试的构建命令、错误摘录和证据 id。
+验收：构建通过、分类切换正常、原有数据仍可使用。
+继续：先读取相关产物与文件，再验证当前状态。
+```
+
+前一次检查通过的部分值得保留，但文件变动后，相关证据可能需要重新取得。“曾经通过”并不等于当前版本仍然通过。
+
+这套思路也用于[任务交接](https://github.com/jackie-cqz/agentmeld/blob/9f2cfcf3d0b962acdd98dd80f0a9729e64075f23/src/server/collaboration/handoffs.ts)。交接包包含实际执行过的任务契约、证据引用、上游产物版本、有效事实指纹和相关文件指纹。人工确认接手时会再次检查这些引用是否过期，并由运行时协调原执行者退出与新尝试启动。
+
+同伴咨询与交接则有不同语义：咨询返回建议，责任仍在原 agent；交接转移未完成任务的执行责任，接手者仍要提交结果并经过验证。交接成功也不等于整个失败计划中的所有下游任务自动恢复。
+
+## context trace，把排错落到具体环节
+
+当结果偏离预期时，我希望先回答几个可以查证的问题：材料有没有进入本次快照，是否因为预算被省略，上游引用是否有效，正文有没有读取，以及任务究竟在哪项验证上失败。
+
+context trace 把快照、manifest、上游输入、工具证据、verdict 和输出绑定组织到同一个尝试视图中。`unread_verified_input`、`output_binding_missing` 等提示，可以把“agent 没理解设计稿”拆成更具体的排查方向。
+
+同时，trace 只能展示已经采集和持久化的数据。当前 manifest 主要来自打包阶段，不能假定所有资格初筛的拒绝理由、排序得分与最终模型输入都已经完整记录。观察链路也需要持续补齐，而不是只增加一个漂亮的统计面板。
+
+## pi 与平台，各自维护不同范围的上下文
+
+pi 负责一次执行内部的模型交互、工具循环与会话历史；agentmeld 负责团队身份、任务契约、跨任务材料和工作区协作。task context compiler 主要服务于委派任务的启动与新尝试，不意味着普通讨论也必须先建一张 dag。
+
+上下文也不会随每个生成的 token 重编译。执行中的补充要求由平台跟踪；需要替换调用时，先完成原执行的清理，再以更新后的要求组织新尝试。这让“需求发生变化”与“旧执行还在继续”成为需要显式协调的状态。
+
+## 如何判断设计是否有用
+
+仓库提供了最近消息、摘要加最近消息、证据感知，以及叠加角色契约的[策略配置](https://github.com/jackie-cqz/agentmeld/blob/9f2cfcf3d0b962acdd98dd80f0a9729e64075f23/src/server/context-policy/strategy-registry.ts)，也有编译器、渲染器、验证器和交接相关测试。这些可以检查机制是否按预期连接，却不能直接给出哪种策略更优的结论。
+
+真正的比较需要控制模型、任务、工具、预算与验收方式，并进行重复试验。我会同时看任务完成率、过期约束被采用的情况、上游产物读取率、无证据声明、重试次数、token 开销与耗时，而不只看材料包更短了多少。
+
+当前边界也应该进入评价：fts5 是全文检索，事实替代依赖正确记录，token 估算和渲染覆盖仍需改进，验证只能支持实际检查过的范围。
+
+我希望这套上下文工程最终带来的，是让每次执行更明确：当前要做什么，哪些要求仍然有效，依据哪些材料继续，以及失败后应当带着什么交给下一次尝试。
+"><div class="note-row"><span class="note-number mono">04</span><div><div class="note-meta"><span class="topic">智能体记忆</span><span class="meta-separator">/</span><time datetime="2026-07-03">2026年7月03日</time><span class="meta-separator">/</span><span>约 9 分钟</span></div><h3><a href="/zh/posts/agentmeld-evidence-driven-context/">从聊天记录到任务材料包</a></h3><p>AgentMeld 的证据驱动上下文设计：围绕当前任务选择有效事实、上游产物与失败证据，让一次执行知道该做什么、依据什么，以及如何继续。</p><a class="read-link" href="/zh/posts/agentmeld-evidence-driven-context/">阅读笔记 <span aria-hidden="true">↗</span><span class="sr-only">: 从聊天记录到任务材料包</span></a></div></div></article><article class="note-item" data-topic-name="Motion control" data-search="let the vlm plan, let the vla act connecting qwen2.5-vl task understanding, π0 action generation, and geometric verification in a layered franka panda simulation. motion control 
+“put the red pen in the blue stationery box” initially sounds like a visual question. once a gripper approaches the pen, the questions become physical: where should it grasp, which way should it turn, what happens after lifting, and what evidence will establish that the pen was placed correctly?
+
+i explored this in a franka panda simulation built with pybullet. qwen2.5-vl interprets the scene, breaks down the task, and checks the result. π0 connects through openpi on the action side, generating movement from observations and subtasks. grounding, primitive controllers, and protocol validation make the handoff between them observable and debuggable.
+
+## assign responsibilities through model outputs
+
+the “large brain / small brain” analogy describes responsibilities in this system. vlms can reason about space, and vlas often inherit a vision-language backbone. separating the layers gives semantic planning and action generation explicit interfaces.
+
+| layer | input | output | role in this project |
+| --- | --- | --- | --- |
+| vlm | scene image, instruction, task context | structured steps and verification judgments | qwen2.5-vl |
+| grounding | object names, images, depth | position, shape, and orientation | detector and rgb-d geometry |
+| vla | current images, robot state, current subtask | continuous actions or action chunks | π0 / openpi integration |
+| control and verification | actions, feedback, task constraints | execution results, completion or replanning | primitive controller and verifier |
+
+the vlm handles semantics at task transitions. the vla repeatedly receives fresh observations during execution. this relative difference in timescale does not establish a measured control frequency for this project; motor servo control remains with the underlying controller.
+
+## qwen2.5-vl turns scene understanding into a plan
+
+[qwen2.5-vl](https://qwenlm.github.io/blog/qwen2.5-vl/) processes images and text, with grounding and structured-output capabilities. here it acts as a planner: identify the relevant objects, interpret the instruction, and decide which changes should happen in which order.
+
+“put all the pens away” must expand into individual objects such as `red_pen` and `blue_pen`. a plan that retains only the category `pen` leaves the executor without a definite target and makes omissions difficult to detect.
+
+the `/vlm/plan` endpoint therefore returns symbolic primitives. a subtask can follow this chain:
+
+```text
+locate_object -&gt; move_to_pregrasp -&gt; grasp -&gt; lift
+              -&gt; move_to_target -&gt; place -&gt; release
+```
+
+### json needs semantic checks as well
+
+this is one step from a plan, rather than a complete executable task:
+
+```json
+{
+  &quot;action&quot;: &quot;move_to_target&quot;,
+  &quot;object&quot;: &quot;red_pen&quot;,
+  &quot;target&quot;: &quot;blue_stationery_box&quot;,
+  &quot;parameters&quot;: {
+    &quot;relation&quot;: &quot;inside&quot;,
+    &quot;place_orientation&quot;: &quot;align_with_container_long_axis&quot;
+  }
+}
+```
+
+json repair handles minor syntax errors. pydantic checks fields and types, and an action whitelist restricts which primitives can be called. further checks establish whether objects exist, names are canonical, compound tasks include all their subtasks, and spatial relations match the instruction.
+
+replacing `inside` with `left_of` can leave the json perfectly valid. parsing is therefore only the first check. ambiguous semantics or missing objects should lead to clarification or replanning rather than an executor guessing what was intended.
+
+## how π0 and openvla connect understanding to action
+
+a vla produces outputs in an action space. it must handle the current view, robot state, gripper conventions, and continuity over time. a verbal instruction to “move toward the target” is insufficient for that interface.
+
+[π0](https://www.pi.website/blog/pi0) adds an action expert to a pretrained vlm and uses flow matching to generate continuous actions. the original [openvla](https://openvla.github.io/) predicts discretized action tokens that are decoded into continuous controls. both are vlas, but their action representations and inference processes require distinct adapters.
+
+the main integration path here is π0 through an [openpi](https://github.com/physical-intelligence/openpi) remote policy. openvla provides a reference for action modeling and further adaptation; the names do not describe interchangeable service implementations.
+
+`/vla/action` packages the current rgb image, `robot_state`, and the primitive&#39;s subtask prompt into an observation, calls the remote policy, and translates its output into the client&#39;s action protocol.
+
+```text
+rgb_t + robot_state_t + current_subtask
+    -&gt; observation adapter
+    -&gt; π0 remote policy
+    -&gt; action chunk
+    -&gt; action-space adapter
+    -&gt; controller
+```
+
+### action chunks still need fresh feedback
+
+an action chunk describes a short future sequence. the client can execute a prefix, acquire a new observation, and query the policy again. prefix length trades off latency, continuity, and feedback freshness; a changed scene should not be followed by unconditional playback of an old chunk.
+
+the unified interface can express `ee_delta`: end-effector translation increments, rotation increments, and gripper control. this illustrates the adapted protocol. it does not mean every π0 or openvla checkpoint natively produces these same seven quantities.
+
+```text
+ee_delta = [dx, dy, dz, droll, dpitch, dyaw, gripper]
+```
+
+joint versus end-effector actions, normalization statistics, coordinate frames, units, and gripper opening conventions must each match the executor. equal vector dimensions do not establish equal physical meaning.
+
+## grounding needs the pen&#39;s axis as well as its position
+
+`red_pen` in a vlm plan is a semantic target. execution also needs its image region and a transformation into world coordinates.
+
+`/vlm/ground` supplies a bounding box, center pixel, shape, and approximate image-plane orientation. the client uses rgb-d back-projection, transforms camera coordinates into world coordinates, and estimates an object axis through point-cloud pca.
+
+```text
+object label -&gt; bbox / pixels -&gt; depth back-projection
+             -&gt; camera coordinates -&gt; world coordinates
+             -&gt; point-cloud pca -&gt; object axis
+```
+
+for elongated objects such as pens and rulers, a box center misses orientation. grasping needs an appropriate gripper yaw; placement also depends on the container&#39;s long axis and free space. a bounding box&#39;s long edge is only a rough clue, affected by perspective, occlusion, and background depth. point-cloud estimates likewise require valid depth and a suitable object region.
+
+the detector path integrates yolo-world and retains a color-and-shape fallback. simplified pybullet materials differ from real images, so an open-vocabulary detector may miss a simulated pen. the fallback helps integration, but its use should be logged so its output is not mistaken for detector performance.
+
+## two lora adaptations learn different mappings
+
+[lora](https://arxiv.org/abs/2106.09685) adapts frozen base weights with a small set of low-rank parameters. vlm and vla adaptation serve different objectives here, and their datasets need different units of supervision.
+
+| adaptation target | sample unit | learning objective | system-level evaluation |
+| --- | --- | --- | --- |
+| qwen2.5-vl | an image and instruction paired with a plan | naming, action protocol, task completeness | validity and semantic correctness |
+| vla | time-ordered observation-action trajectories | viewpoint, action scale, gripper use, manipulation | closed-loop rollouts |
+
+supervised fine-tuning has been run on the vlm side. one training record lists a base of approximately 8.34b parameters and about 47.6m trainable lora parameters, roughly 0.57%. training loss over one epoch fell from approximately 0.5158 to 0.0028. these values describe that training run; they neither replace held-out scene evaluation nor translate into a manipulation success rate.
+
+the vla work remains at trajectory collection, lora adaptation, and rollout evaluation. a primitive controller can generate demonstrations. at each timestep, images, robot state, the active subtask, and the executed action need to stay aligned. retaining failures and retries helps explain how action errors accumulate.
+
+i would split evaluation by scenes and episodes, keeping adjacent frames from the same trajectory out of both sides of a train/test split. memorizing target positions and grasping successfully in a new layout are different outcomes.
+
+## four endpoints form a replayable loop
+
+the fastapi service exposes four endpoints. the pybullet client captures observations, transforms geometry, and executes controls:
+
+| endpoint | responsibility |
+| --- | --- |
+| `/vlm/plan` | instruction and scene to primitive plan |
+| `/vlm/ground` | target name to image region and geometric hints |
+| `/vla/action` | current observation and subtask to action |
+| `/vlm/verify` | final image and execution record to verification judgment |
+
+the client retains primitive-only and vla-assisted paths. the former helps establish correct geometry and action conventions; the latter introduces the learned policy incrementally. an episode should connect its plan, grounding, actions, executed steps, and verification result, rather than retaining only a final successful screenshot.
+
+## completion is a claim about the world
+
+after placement, `/vlm/verify` evaluates the final image, original instruction, and executed steps. the simulator can independently check geometric relations such as `inside`, `left_of`, and `on_top_of`, alongside long-axis alignment.
+
+three outcomes need separate treatment: the plan was complete, the controller executed the steps, and the resulting object relations satisfy the goal. a vlm can misjudge occlusion or spatial relations. simulation geometry supplies an independent reference; real deployment needs perception and measurements in place of simulator ground truth.
+
+evaluation should distinguish plan validity, compound-task completeness, grounding quality, grasp and placement success, replanning, and collisions. without a complete evaluation table, training loss and a few demonstrations cannot establish overall success rates.
+
+## continuing beyond single-view simulation
+
+the current system mainly uses front rgb. a wrist-image key exists in the interface, but currently receives a copy of the front image. that does not provide a wrist viewpoint. actual multi-view control requires camera calibration, synchronization, and inputs compatible with the policy&#39;s training setup.
+
+what matters most to me is the information preserved at each handoff: a vlm target that can be grounded, a vla action with a definite physical meaning, and an execution result that can inform the next plan. the layered system becomes useful when this loop keeps working and exposes a specific failure when it does not.
+ 让 vlm 规划，让 vla 动手 以 franka panda 仿真为起点，把 qwen2.5-vl 的任务理解、π0 的连续动作与几何验证接成机械臂的大小脑闭环。 运动控制 
+让机械臂听懂“把红色笔放进蓝色文具盒”，第一眼看起来像一道视觉问答题。但当夹爪真正靠近笔，问题马上变得具体：抓取点在哪里，夹爪朝向是否合适，笔抬起来后下一步怎么走，最后又凭什么判断已经放好了？
+
+我在 franka panda 的 pybullet 仿真里尝试搭建这样的链路。qwen2.5-vl 负责看场景、拆任务和检查结果；π0 通过 openpi 接入动作侧，根据观测和子任务生成动作。两者之间保留 grounding、primitive 控制器和协议校验，让模型输出能够进入一个可调试的执行闭环。
+
+## 大小脑的分工，落在模型输出上
+
+这里的“大脑”和“小脑”描述的是系统职责。vlm 并不缺少空间理解能力，vla 也往往继承了视觉语言底座；把它们分层，是为了让语义规划与动作生成各自有清楚的接口。
+
+| 层次 | 输入 | 输出 | 项目中的角色 |
+| --- | --- | --- | --- |
+| vlm | 场景图、语言指令、任务上下文 | 结构化任务步骤、验证判断 | qwen2.5-vl |
+| grounding | 目标名称、图像与深度 | 目标位置、形状与方向 | 检测器与 rgb-d 几何 |
+| vla | 当前图像、机器人状态、当前子任务 | 连续动作或动作片段 | π0 / openpi 接入 |
+| 控制与验证 | 动作、传感器反馈、任务约束 | 关节执行结果、完成或重规划 | primitive 控制器与 verifier |
+
+vlm 在任务阶段切换时处理语义，vla 在执行过程中反复根据新观测给出动作。这种快慢关系并不等于本项目已经测得某个固定控制频率，电机伺服仍由底层控制器负责。
+
+## qwen2.5-vl：把场景理解变成可执行计划
+
+[qwen2.5-vl](https://qwenlm.github.io/blog/qwen2.5-vl/) 能处理图像与文本，并提供定位和结构化输出能力。项目让它承担 planner 的职责：看见什么、指令涉及哪些对象、要以什么顺序改变场景。
+
+“把所有笔收进盒子”需要展开到具体实例，例如 `red_pen` 和 `blue_pen`。如果计划始终只有一个类别名 `pen`，执行器无法确定该抓哪一个，也无法判断是否漏掉对象。
+
+服务端的 `/vlm/plan` 因此返回 symbolic primitive。一个子任务的动作链可以写成：
+
+```text
+locate_object -&gt; move_to_pregrasp -&gt; grasp -&gt; lift
+              -&gt; move_to_target -&gt; place -&gt; release
+```
+
+### json 是接口，还需要语义检查
+
+下面只展示计划中的一个步骤，不是完整可直接执行的任务：
+
+```json
+{
+  &quot;action&quot;: &quot;move_to_target&quot;,
+  &quot;object&quot;: &quot;red_pen&quot;,
+  &quot;target&quot;: &quot;blue_stationery_box&quot;,
+  &quot;parameters&quot;: {
+    &quot;relation&quot;: &quot;inside&quot;,
+    &quot;place_orientation&quot;: &quot;align_with_container_long_axis&quot;
+  }
+}
+```
+
+json repair 可以修复轻微语法问题，pydantic 检查字段与类型，动作白名单限制可调用的 primitive。再往后，还要核对对象是否存在、对象名是否已经归一化、复合任务是否包含全部子任务，以及空间关系是否符合原指令。
+
+`inside` 被误写为 `left_of` 时，json 仍然可能完全合法。因此格式通过只是第一道检查。语义不明确或缺少对象时，应该进入确认或重规划，而不是让执行端猜测。
+
+## π0 与 openvla，如何把理解连接到动作
+
+vla 的输出已经进入动作空间。它要处理当前视角、末端状态、夹爪语义和时间上的连续性，不能只给出“向目标移动”这样的语言解释。
+
+[π0](https://www.pi.website/blog/pi0) 在预训练 vlm 之上加入动作专家，通过 flow matching 生成连续动作；[openvla](https://openvla.github.io/) 的原始模型则预测离散化的动作 token，再解码为连续控制量。两者都属于 vla，但动作表示和推理过程不同，接入时需要各自的适配层。
+
+这次系统的主要接入路径是 π0 的 [openpi](https://github.com/physical-intelligence/openpi) remote policy。openvla 是动作建模和后续适配的参照，不能把两个名称当成可以直接互换的服务实现。
+
+`/vla/action` 把当前 rgb、`robot_state` 和 primitive 对应的 subtask prompt 组织成 observation，交给远程 policy，再把结果转换到客户端的动作协议。
+
+```text
+rgb_t + robot_state_t + current_subtask
+    -&gt; observation adapter
+    -&gt; π0 remote policy
+    -&gt; action chunk
+    -&gt; action-space adapter
+    -&gt; controller
+```
+
+### 动作片段需要反复接收反馈
+
+action chunk 表示未来一小段动作。客户端可以执行其中的前缀，然后采集新观测并再次请求策略。执行多长的前缀，是延迟、动作连贯性与反馈及时性之间的选择；不能在环境变化后还无条件播完整段动作。
+
+项目的统一接口可表达 `ee_delta`：末端平移增量、旋转增量和夹爪控制。它是适配后的协议示意，不意味着任意 π0 或 openvla checkpoint 原生都输出同样的七个量。
+
+```text
+ee_delta = [dx, dy, dz, droll, dpitch, dyaw, gripper]
+```
+
+模型侧的关节动作或末端动作、归一化统计量、坐标系、单位和夹爪开合方向，都必须与执行器逐项对齐。维度相同并不能证明动作含义相同。
+
+## grounding：笔的位置之外，还有它的长轴
+
+vlm 计划中的 `red_pen` 是一个语义目标。机器人还需要知道它对应哪个图像区域，以及如何转换到世界坐标。
+
+项目中 `/vlm/ground` 负责检测框、中心像素、形状和二维方向；客户端再根据 rgb-d 做反投影，把相机坐标变换到世界坐标，并通过点云 pca 估计物体主轴。
+
+```text
+object label -&gt; bbox / pixels -&gt; depth back-projection
+             -&gt; camera coordinates -&gt; world coordinates
+             -&gt; point-cloud pca -&gt; object axis
+```
+
+对笔、尺子这类长条物体，只取 bbox 中心容易遗漏方向。抓取需要合适的夹爪 yaw，放进盒子还需要考虑容器长轴和可用空间。二维 bbox 的长边只能提供粗略提示，透视、遮挡和背景深度都可能影响它；点云也需要有效深度和合理的目标区域。
+
+检测侧接入了 yolo-world，同时保留颜色与形状 fallback。pybullet 的简化材质与真实图像有分布差异，开放词表检测器并不一定稳定识别每支仿真笔。fallback 有助于联调，也应在日志中标明来源，避免把兜底结果误算成检测模型的能力。
+
+## 两种 lora，学习的是两类映射
+
+[lora](https://arxiv.org/abs/2106.09685) 用少量低秩参数适配冻结的基础权重。在这套系统里，vlm 与 vla 的适配目标不同，数据也不能混为一谈。
+
+| 适配对象 | 样本粒度 | 学习目标 | 回到系统里看什么 |
+| --- | --- | --- | --- |
+| qwen2.5-vl | 图像与指令对应一份计划 | 对象命名、动作协议、任务完整性 | 合法率与语义正确率 |
+| vla | 带时间顺序的 observation-action 轨迹 | 视角、动作尺度、夹爪与操作模式 | 闭环 rollout 表现 |
+
+vlm 一侧已经做了监督微调。一份训练记录中，底座约 8.34b 参数，lora 可训练参数约 47.6m，占比约 0.57%；一个 epoch 的训练 loss 从约 0.5158 降至约 0.0028。这些是该次训练的记录，不能替代留出场景评测，也不能换算成机械臂成功率。
+
+vla 一侧仍在轨迹数据采集、lora 适配与 rollout 评估阶段。primitive controller 可以提供示范轨迹，每个时间步要把图像、机器人状态、当前子任务和实际动作对齐保存。发生重试或失败时也保留对应原因，才能分析动作误差如何累积。
+
+我更关心的划分方式是按场景和 episode 留出测试数据，避免同一条轨迹的相邻帧同时出现在训练集与测试集。训练时把目标位置背下来，与在新布局里完成抓取，是两件不同的事。
+
+## 四个接口，接成一个可回放的闭环
+
+fastapi 服务端提供四个接口，pybullet 客户端负责观测采集、几何转换与执行：
+
+| 接口 | 职责 |
+| --- | --- |
+| `/vlm/plan` | 指令和场景到 primitive plan |
+| `/vlm/ground` | 目标名称到图像区域与几何提示 |
+| `/vla/action` | 当前观测和子任务到动作 |
+| `/vlm/verify` | 执行后图像与任务记录到验证判断 |
+
+客户端保留 primitive-only 与 vla-assisted 的执行路径。前者便于确认几何和动作协议，后者逐步引入学习策略。一次 episode 应串起 plan、grounding、action、executed steps 和 verify，而不是只保存最终成功截图。
+
+## 任务完成，要看世界状态
+
+红色笔进入蓝色文具盒后，`/vlm/verify` 根据最终图像、原始指令和执行步骤给出判断。仿真端还可以利用几何状态检查 `inside`、`left_of`、`on_top_of`，以及长轴对齐。
+
+这里要区分三层结果：计划是否完整，控制器是否执行了步骤，物体关系是否真的满足目标。vlm 对遮挡或空间关系也会误判，所以仿真几何检查提供了重要的独立参照；迁移到真实场景后，则需要感知与测量替代仿真真值。
+
+评估时，我会分别看计划合法率、复合任务完整率、定位质量、抓取与放置成功率、重规划率及碰撞情况。没有完整评测表时，训练 loss 或几段演示都不足以给出整体成功率。
+
+## 从单视角仿真继续往前
+
+当前系统主要使用 front rgb。虽然接口里有 wrist image 的 key，该位置仍由 front 图像复制占位，不能当成已经具备腕部视角。真正扩展多视角，还要处理相机标定、时间同步，以及输入分布与模型训练设置的匹配。
+
+这次实践让我最在意的，是模型之间交接时保留了多少可检查的信息：vlm 的目标要能定位，vla 的动作要有明确物理含义，执行结果要能回到下一次规划。大小脑的价值，就体现在这条闭环能否持续运转，并在失败时指出具体断点。
+"><div class="note-row"><span class="note-number mono">05</span><div><div class="note-meta"><span class="topic">运动控制</span><span class="meta-separator">/</span><time datetime="2026-06-01">2026年6月01日</time><span class="meta-separator">/</span><span>约 7 分钟</span></div><h3><a href="/zh/posts/vlm-vla-manipulation/">让 VLM 规划，让 VLA 动手</a></h3><p>以 Franka Panda 仿真为起点，把 Qwen2.5-VL 的任务理解、π0 的连续动作与几何验证接成机械臂的大小脑闭环。</p><a class="read-link" href="/zh/posts/vlm-vla-manipulation/">阅读笔记 <span aria-hidden="true">↗</span><span class="sr-only">: 让 VLM 规划，让 VLA 动手</span></a></div></div></article><article class="note-item" data-topic-name="Motion control" data-search="learning to balance and move on two wheeled legs following a wheeled-leg robot&#39;s ppo control pipeline through observations, rewards, mixed action semantics, and deployment from isaac gym to onnx and ros. motion control 
+watching a robot on two wheeled legs makes it tempting to focus on wheel speed. yet acceleration changes body attitude, leg support, and ground contact together. balancing, tracking a velocity command, and handling disturbances form a continuous feedback problem.
+
+while working through this project, i focused on what the policy learns and how its actions retain their meaning at deployment. this note follows the isaac gym, ppo, onnx, and ros pipeline from observations and rewards to the commands ultimately sent to joints.
+
+## reinforcement learning faces a continuous control task
+
+at each step, the environment provides robot observations and a motion command. the policy produces an action, physics advances, and the environment returns a reward and the next observation. the policy must learn from consequences over time rather than imitate an isolated reference pose.
+
+```text
+velocity command + robot observation
+    -&gt; policy -&gt; leg / wheel commands
+    -&gt; physics step -&gt; reward + next observation
+```
+
+velocity tracking on flat ground, disturbance recovery, and complicated contact each present different learning problems. distance traveled alone is insufficient: body oscillation, wheel slip, or jittering commands can accompany high short-term speed.
+
+the training setup follows a [legged_gym](https://github.com/leggedrobotics/legged_gym) environment structure, using isaac gym for parallel physics and ppo for policy updates. [learning to walk in minutes](https://arxiv.org/abs/2109.11978) provides background on massively parallel training. its reported training times and robot performance are not measurements of this project.
+
+## the actor&#39;s inputs determine where it can be deployed
+
+the project configuration specifies a 28-dimensional actor observation, a 148-dimensional critic observation, and a 7-dimensional action vector. these are interface dimensions, not a way to infer the robot&#39;s number of legs or motors.
+
+| interface | configured dimension | purpose |
+| --- | --- | --- |
+| actor observation | 28 | inputs available when executing the policy |
+| critic observation | 148 | expanded training inputs for value estimation |
+| policy action | 7 | vector mapped into joint commands |
+
+actor inputs are organized around proprioception: attitude or gravity direction, angular velocity, joint state, commands, and action history. their exact order, inclusion, and scaling must match the active configuration. history stacking adds a time dimension; a single 28-dimensional frame is not necessarily the encoder&#39;s complete input.
+
+the critic has additional state and terrain-height samples. this is an asymmetric actor-critic design: training can use simulator information to improve value estimates, while the deployed action policy must not depend on unavailable ground truth.
+
+### history provides clues rather than direct measurements
+
+an optional `mlp_encoder` encodes observation history for use alongside current inputs and commands. changes in posture, joint response, and previous actions can provide clues about inertia, contact, and delay.
+
+an encoder does not automatically become a validated velocity sensor. whether base velocity comes from explicit state estimation or is represented implicitly through history needs a clear answer on both sides of deployment. simulator ground-truth velocity cannot simply become a physical robot input.
+
+## how ppo turns a rollout into an update
+
+[ppo](https://arxiv.org/abs/1707.06347) alternates environment sampling with multiple epochs of minibatch updates. the actor represents an action distribution, the critic estimates future return, and advantage estimates describe how an action compares with the current expectation.
+
+training commonly samples a gaussian distribution for exploration. the clipped objective uses the new-to-old policy probability ratio and advantage to limit update incentives. this discourages excessive changes but does not guarantee more stable motion after every update.
+
+```text
+sample rollout with the current policy
+estimate returns and advantages with gae
+update actor with the clipped policy objective
+fit current value predictions to return targets
+apply entropy regularization and collect fresh data
+```
+
+the [rsl_rl ppo implementation](https://github.com/leggedrobotics/rsl_rl/blob/v1.0.2/rsl_rl/algorithms/ppo.py) provides a useful reference. value loss trains current critic predictions; stored old predictions are references, rather than substitutes for the network output being optimized.
+
+the project analysis records the following settings. they describe a training configuration, rather than universal optimal hyperparameters for wheeled-leg robots.
+
+| parameter | configured value | what it affects |
+| --- | --- | --- |
+| parallel environments | 4096–8192 | sampling scale and hardware load |
+| learning rate | 1e-3 | update magnitude and scheduling |
+| discount gamma | 0.99 | weight of future return |
+| gae lambda | 0.95 | advantage bias and variance |
+| epochs per collected batch | 5 | data reuse and policy drift |
+| mini-batches | 4 | update batch partitioning |
+| entropy coefficient | 0.01 | exploration pressure |
+
+more environments increase sampling capacity. wall-clock training time and final quality also depend on rollout length, simulation cost, optimization cost, and task difficulty. environment count alone cannot establish a convergence time.
+
+## rewards define how the robot is willing to move
+
+velocity-tracking rewards encourage the commanded linear and angular motion. other terms shape its cost. the configuration includes penalties for action changes, joint acceleration, torques, and collisions.
+
+| reward or penalty | intended behavior | possible failure |
+| --- | --- | --- |
+| linear and angular tracking | follow motion commands | sacrifice body attitude for tracking |
+| vertical velocity penalty | reduce unnecessary bouncing | suppress necessary leg motion |
+| action-change penalty | avoid abrupt command changes | become sluggish if overweighted |
+| torque and joint acceleration | limit effort and violent responses | avoid moving if overweighted |
+| collision penalty | reduce unwanted contact | mislead learning if contacts are mislabeled |
+
+i would inspect each reward component alongside posture, velocity error, and action traces. total return can improve because one reward is easy to collect without improving disturbance rejection or terrain adaptation.
+
+rewards also depend on timescale. changing physics timestep, policy interval, or control decimation can change a penalty&#39;s effect. those settings belong in any comparison between policies.
+
+## wheels and legs need different action semantics
+
+the policy emits a normalized vector that deployment maps to physical commands. leg joints generally use position targets with pd control, while wheels use angular-velocity targets. the same number cannot be passed unchanged to both actuator types.
+
+this is a conceptual action adapter; the robot configuration defines actual indices, scales, and limits:
+
+```text
+a = clip(policy_output, -1, 1)
+leg_position_target = nominal_position + leg_scale * a_leg
+wheel_velocity_target = wheel_scale * a_wheel
+```
+
+action order, nominal joint positions, position and velocity units, wheel direction, gains, and limits must agree. a single reversed wheel sign or mismatched leg zero position can turn a correct simulated action into different physical motion.
+
+### exploration and deployment require separate decisions
+
+during training, an actor can provide means and sample using standard deviations. deployment must establish whether the exported graph returns means, sampled actions, or another representation. gaussian exploration during training does not imply that the physical robot must receive the same random perturbations.
+
+deterministic means versus sampling is an explicit deployment choice to evaluate. action clipping supplies numerical bounds; joint limits, mode checks, and exception handling remain necessary underneath it.
+
+## put relevant variation into training
+
+the project analysis includes randomization of friction, mass, execution delays, observation noise, and external pushes. the goal is to reduce dependence on one idealized environment by exposing the policy to a range of physical conditions.
+
+those ranges need physical justification. narrow ranges can miss real errors; excessively broad ranges can fill training with implausible combinations. evaluation should hold out parameter combinations and inspect tracking errors, falls, and saturation rather than rely only on training reward.
+
+actuator response is another source of mismatch. if an actuator network is introduced, it needs response data and independent validation. finding a network file in an asset directory does not establish that motor dynamics have been modeled successfully.
+
+## preserve policy meaning from onnx to ros
+
+export the actor needed for execution and retain its history encoder when required. the physical robot does not need the training critic or its privileged observations.
+
+```text
+imu / encoders -&gt; state estimation
+    -&gt; observation assembly and history
+    -&gt; normalization -&gt; encoder, if used -&gt; onnx actor
+    -&gt; action mapping -&gt; hybrid joint interface
+```
+
+the ros `update` loop connects state estimation, mode selection, inference, and command submission. the model, observation order, scaling parameters, action mapping, and control period should form one deployment contract.
+
+some observations use fixed scales; other implementations use mean and variance statistics. deployment must reproduce what training actually used. after onnx export, compare training-framework and onnx runtime actions on identical observations, then check history-buffer behavior during resets and mode switches.
+
+a state machine can select policies for normal motion, speed, stairs, or fall handling. a mode name does not establish a tested capability. switching also requires compatible current posture, command targets, and history state.
+
+## evaluate learning through separate measurements
+
+i would separate simulation task performance, export equivalence, and deployment-loop behavior. these cover tracking and falls, action differences for identical inputs, and complete cycle latency and exception handling respectively.
+
+timing measurements should cover state acquisition through command submission, including tail latency and overruns. fast mlp inference alone does not establish that the entire loop always meets its deadline. motion evaluations need recorded terrain, commands, disturbance conditions, and repeated trials.
+
+this note records the reinforcement-learning and deployment pipeline without an accompanying auditable hardware test table. it therefore does not present stable stair climbing, self-righting, or millisecond latency as measured outcomes. the useful questions to keep following are what the policy observes, what it optimizes, and what is ultimately sent to the motors.
+ 用强化学习，让双轮足机器人稳住再前进 围绕双轮足机器人的 ppo 控制链路，梳理观测、奖励、混合动作空间，以及从 isaac gym 到 onnx 和 ros 的部署对齐。 运动控制 
+双轮足机器人的动作很容易让人把注意力放在“轮子转得多快”上。但轮子一加速，机身姿态、腿部支撑和地面接触会一起变化。让它保持平衡、跟随速度指令，再承受一些扰动，本质上是一个持续反馈的控制问题。
+
+整理这套轮足项目时，我更关心策略到底学到了什么，以及训练中的动作如何在部署端保留原来的含义。下面围绕项目中的 isaac gym、ppo、onnx 和 ros 链路展开：从观测与奖励出发，走到最终的关节命令。
+
+## 强化学习面对的是一个连续控制任务
+
+每一步，环境提供机器人状态和运动指令，策略产生动作，物理仿真推进后返回奖励与下一次观测。策略需要在连续时间的后果中找到合适的控制方式，而不是逐帧模仿一张标准姿势图。
+
+```text
+velocity command + robot observation
+    -&gt; policy -&gt; leg / wheel commands
+    -&gt; physics step -&gt; reward + next observation
+```
+
+平地速度跟踪、受扰后恢复和复杂接触会产生不同的学习难点。前进距离也不能独立代表表现：机身剧烈摇摆、轮子打滑或者关节命令抖动，都可能伴随较高的短期速度。
+
+项目采用 [legged_gym](https://github.com/leggedrobotics/legged_gym) 风格的训练环境。isaac gym 用于并行物理仿真，ppo 负责从交互轨迹中更新策略。大规模并行训练的背景可参考 [learning to walk in minutes](https://arxiv.org/abs/2109.11978)；论文中的训练时间和机器人表现不等于这个项目的实测结果。
+
+## actor 能看到什么，决定了策略能部署到哪里
+
+项目配置采用 28 维 actor observation、148 维 critic observation 和 7 维动作。这些是策略接口的总维度，不能直接拿来推断机器人有几条腿或几个电机。
+
+| 接口 | 配置维度 | 用途 |
+| --- | --- | --- |
+| actor observation | 28 | 策略执行时可取得的输入 |
+| critic observation | 148 | 训练时用于估计价值的扩展输入 |
+| policy action | 7 | 待映射为关节命令的动作向量 |
+
+actor 的输入围绕本体感知组织：姿态或重力方向、角速度、关节状态、指令与动作历史等。具体拼接顺序、是否包含某类状态以及缩放方式，需要与当前配置逐项核对。历史堆叠还会引入额外的时间维度，不能把单帧 28 维直接当成 encoder 的完整输入长度。
+
+critic 的信息更丰富，配置中包含额外状态与地形高度采样。这是非对称 actor-critic 的思路：训练时可以借助仿真信息改善价值估计，部署时动作策略不能依赖真机拿不到的真值。
+
+### 历史观测提供线索，不等于直接测量
+
+可选的 `mlp_encoder` 对历史观测做编码，再与当前输入和指令一起进入策略。历史里的姿态变化、关节响应与动作，可以提供惯性、接触和响应延迟的线索。
+
+但 encoder 并不会自动成为一个经过验证的速度传感器。基座速度究竟来自显式状态估计，还是由历史特征间接表示，需要在训练与部署两侧说清楚。仿真中的真实速度也不能不加处理地变成真机输入。
+
+## ppo 怎样把一次 rollout 变成策略更新
+
+[ppo](https://arxiv.org/abs/1707.06347) 交替进行环境采样和多轮小批量更新。actor 描述动作分布，critic 估计未来回报；优势估计帮助判断某个动作比当前预期好多少。
+
+训练时常用高斯分布采样动作以探索。ppo 的 clipped objective 根据新旧策略的概率比和优势限制更新激励，减少一次更新把策略推得过远的倾向；它并不保证每轮更新后运动一定更稳定。
+
+```text
+sample rollout with the current policy
+estimate returns and advantages with gae
+update actor with the clipped policy objective
+fit current value predictions to return targets
+apply entropy regularization and collect fresh data
+```
+
+对应实现可以对照 [rsl_rl 的 ppo 源码](https://github.com/leggedrobotics/rsl_rl/blob/v1.0.2/rsl_rl/algorithms/ppo.py)。价值损失更新的是当前 critic 的预测；采样时保存的旧预测只作为参考，不能拿一个冻结的旧值冒充正在学习的网络输出。
+
+项目分析中的训练配置如下。它们是理解训练设置的起点，不是一组适用于所有轮足机器人的最优超参数。
+
+| 参数 | 配置值 | 关注点 |
+| --- | --- | --- |
+| 并行环境数 | 4096–8192 | 采样规模与硬件负载 |
+| 学习率 | 1e-3 | 更新幅度及调度 |
+| 折扣因子 gamma | 0.99 | 未来回报的权重 |
+| gae lambda | 0.95 | 优势估计的偏差与方差 |
+| 每批数据的训练轮数 | 5 | 数据复用与策略偏移 |
+| mini-batch 数 | 4 | 更新批次划分 |
+| 熵系数 | 0.01 | 探索强度 |
+
+并行环境增加的是采样能力。训练是否更快、最终策略是否更好，还取决于 rollout 长度、仿真开销、更新开销与任务难度，不能从环境数量直接换算出收敛时间。
+
+## 奖励函数，定义了机器人愿意怎样前进
+
+速度跟踪奖励让机器人接近目标线速度和角速度；其他项约束它用什么代价完成任务。项目配置中能看到动作变化、关节加速度、力矩与碰撞等惩罚。
+
+| 奖励或惩罚项 | 希望引导的行为 | 需要警惕的现象 |
+| --- | --- | --- |
+| 线速度、角速度跟踪 | 跟随运动指令 | 为追指令牺牲姿态 |
+| 竖直速度惩罚 | 减少不必要的上下振动 | 抑制需要的腿部动作 |
+| 动作变化惩罚 | 避免相邻时刻命令突变 | 过重时反应迟钝 |
+| 力矩、关节加速度惩罚 | 限制执行代价和剧烈响应 | 过重时不愿运动 |
+| 碰撞惩罚 | 减少不期望接触 | 接触定义错误导致误导 |
+
+调奖励时，我会把总回报拆成各分项，同时看机身姿态、速度误差与动作曲线。总回报上升可能来自某个容易获取的奖励，并不自动说明抗扰或地形适应性提高。
+
+奖励也和时间尺度有关。同一项惩罚在仿真步长、策略更新间隔或控制 decimation 改变后，可能产生不同效果。因此，比较两个策略时要连同这些设置一起记录。
+
+## 轮子和腿，需要不同的动作解释
+
+策略输出一个归一化向量，部署端再把它映射为物理命令。腿部关节通常采用目标位置与 pd 控制，轮子则采用目标角速度。相同的数值不能不经转换就同时交给这两类执行器。
+
+下面是动作适配的概念表达，具体索引、尺度和限位由对应机器人配置决定：
+
+```text
+a = clip(policy_output, -1, 1)
+leg_position_target = nominal_position + leg_scale * a_leg
+wheel_velocity_target = wheel_scale * a_wheel
+```
+
+这里要对齐动作顺序、默认关节位置、位置与速度的单位、轮子方向，以及增益和限幅。只要左右轮符号或腿部零位有一处不一致，训练中正确的动作就可能在部署时变成另一种运动。
+
+### 探索分布与部署动作要分别约定
+
+训练中的 actor 可以输出均值并配合标准差采样，部署时则要明确导出的图到底输出均值、采样结果还是其他动作表示。不能因为训练有高斯探索，就默认真机也必须持续加入同样的随机扰动。
+
+使用确定性均值还是采样，是需要明确和评估的部署设置。动作裁剪则只是数值边界，仍需下层的关节限位、模式检查和异常处理配合。
+
+## sim-to-real，要把变化放进训练
+
+项目分析包含摩擦、质量、执行延迟、观测噪声和外部推力等随机化。目标是在训练中覆盖一定范围的物理变化，让策略减少对某一个理想环境的依赖。
+
+随机化范围仍需要物理依据。范围太窄覆盖不了真实误差，太宽也可能让训练长期面对不合理组合。评估时应额外保留一些参数组合，观察速度误差、跌倒情况和动作饱和，而不是只看训练回报。
+
+执行器响应也属于差异来源。若引入 actuator network，它需要来自执行器响应数据的训练与独立验证，不能把目录里存在一个网络文件当成已经解决电机动力学差异。
+
+## 从 onnx 到 ros，保留策略的原意
+
+训练端导出部署所需的 actor，若策略依赖历史 encoder，也要一起保存。部署不需要把训练用 critic 和特权输入搬到机器人上。
+
+```text
+imu / encoders -&gt; state estimation
+    -&gt; observation assembly and history
+    -&gt; normalization -&gt; encoder, if used -&gt; onnx actor
+    -&gt; action mapping -&gt; hybrid joint interface
+```
+
+ros 的 `update` 回路把状态估计、模式分发、策略推理与命令下发串起来。模型、观测顺序、缩放参数、动作映射和控制周期应属于同一份部署契约。
+
+有些输入使用固定 scale，有些实现使用均值和方差统计。部署必须复现训练实际使用的方式。文件成功导出 onnx 后，还应拿同一批观测比较训练框架与 onnx runtime 的动作输出，并验证历史缓冲区在 reset 和模式切换时的行为。
+
+正常、速度、楼梯和防摔等模式，可以通过状态机选择不同策略；模式名称本身不证明相应能力已经通过测试。切换时还需要检查当前姿态、目标命令与历史状态是否适合新的策略。
+
+## 用分开的指标检查学习结果
+
+我会把评估分成三层：仿真任务表现、模型导出一致性、部署回路表现。对应关注速度跟踪与跌倒率、相同输入下的动作差异，以及完整控制周期的耗时和异常处理。
+
+关于实时性，应测量从读取状态到下发命令的整个周期，并关注尾部延迟和超时；单次 mlp 推理很快，不能直接推导出控制回路总能准时。关于运动能力，则要记录地形、速度命令、扰动条件和重复次数。
+
+这篇文章记录的是强化学习训练与部署的工程链路，没有附上可复核的真机测试表，因此不把稳定爬楼、自复位或毫秒级延迟写成已测得的结论。更值得持续追踪的，是策略在每一步究竟看到了什么、优化了什么，以及最后真正给电机下发了什么。
+"><div class="note-row"><span class="note-number mono">06</span><div><div class="note-meta"><span class="topic">运动控制</span><span class="meta-separator">/</span><time datetime="2026-03-20">2026年3月20日</time><span class="meta-separator">/</span><span>约 7 分钟</span></div><h3><a href="/zh/posts/wheeled-leg-ppo-control/">用强化学习，让双轮足机器人稳住再前进</a></h3><p>围绕双轮足机器人的 PPO 控制链路，梳理观测、奖励、混合动作空间，以及从 Isaac Gym 到 ONNX 和 ROS 的部署对齐。</p><a class="read-link" href="/zh/posts/wheeled-leg-ppo-control/">阅读笔记 <span aria-hidden="true">↗</span><span class="sr-only">: 用强化学习，让双轮足机器人稳住再前进</span></a></div></div></article></div><p id="empty-state" class="empty-state" hidden>没有找到匹配的笔记。试试其他主题，或缩短搜索关键词。</p><div class="archive-cta"><span class="mono">所有笔记，按时间收录。</span><a class="read-link" href="/zh/archive.html">浏览文章归档 ↗</a></div></section><aside class="notebook-sidebar" aria-label="关于这本笔记"><section class="sidebar-intro"><p class="eyebrow"><span class="orange-dot"></span> 关于这本笔记</p><h2>代码、上下文，<br>与实践中的思考。</h2><p>我是 jackie-cqz，在这里记录智能体记忆、开发工具、隐私计算与运动控制，追踪让系统真正运转起来的工程细节。</p><a class="read-link" href="/zh/about.html">进一步了解我 ↗</a></section><section class="sidebar-section"><h2 class="eyebrow">按主题阅读</h2><a class="topic-row" href="/zh/?topic=Agent%20memory#notes"><span>智能体记忆</span><span class="mono">02</span></a><a class="topic-row" href="/zh/?topic=Developer%20tools#notes"><span>开发工具</span><span class="mono">01</span></a><a class="topic-row" href="/zh/?topic=Privacy%20computing#notes"><span>隐私计算</span><span class="mono">01</span></a><a class="topic-row" href="/zh/?topic=Motion%20control#notes"><span>运动控制</span><span class="mono">02</span></a></section><section class="sidebar-section"><h2 class="eyebrow">正在构建</h2><a class="workshop-link" href="https://github.com/jackie-cqz/AgentMeld" target="_blank" rel="noopener noreferrer"><span>AgentMeld <span aria-hidden="true">↗</span></span><small>基于 Pi 的 AI 编程团队群聊工作空间。</small></a><a class="workshop-link" href="https://github.com/jackie-cqz/dsh-jev-plugin" target="_blank" rel="noopener noreferrer"><span>DSH × TypeSafe Jev <span aria-hidden="true">↗</span></span><small>为智能体提供类型化决策工具。</small></a></section><section class="sidebar-section rss-note"><span class="rss-glyph" aria-hidden="true">◔</span><h2>安静地关注更新。</h2><p>用阅读器订阅，无需留下邮箱。</p><a class="read-link" href="/zh/subscribe.html">通过 RSS 订阅 ↗</a></section></aside></div></main><footer class="footer shell"><span class="footer-signature">jackie-cqz<span>.</span> <span class="footer-caption">一本持续更新的工程笔记。</span></span><div><a href="/zh/subscribe.html">RSS 订阅</a><a href="https://github.com/jackie-cqz" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="#main">回到顶部 ↑</a></div></footer></body></html>

@@ -1,0 +1,362 @@
+{
+  "author": "jackie-cqz",
+  "checkedAt": "2026-10-17",
+  "projects": [
+    {
+      "id": "powercontext",
+      "name": "PowerContext",
+      "overview": {
+        "en": "Persistent context and memory for AI agents.",
+        "zh": "面向 AI 智能体的持久化上下文与记忆。"
+      },
+      "summary": {
+        "en": "My contributions connect PowerContext to ZCode and Kimi Code, make memory behavior observable, and improve recall across sessions.",
+        "zh": "我的贡献围绕 ZCode 与 Kimi Code 接入、记忆行为的可观测性，以及跨会话召回的可靠性展开。"
+      },
+      "highlights": {
+        "en": [
+          "ZCode integration: native MCP access, prompt capture, workspace Scope workflows, setup and diagnostics, plus bounded lifecycle handling.",
+          "Kimi Code integration: a managed plugin, native memory tools, Hook observations, and real-host acceptance on Windows and Linux.",
+          "Memory and validation: preserve source language and exact identifiers, improve focused lexical recall, and automate CLI acceptance and Skill behavior evaluation."
+        ],
+        "zh": [
+          "ZCode 集成：原生 MCP 访问、提示词采集、工作目录 Scope 工作流、安装与诊断，以及有时限的生命周期处理。",
+          "Kimi Code 集成：托管插件、原生记忆工具、Hook 运行观测，以及 Windows / Linux 真实宿主验收。",
+          "记忆与验证：保留来源语言和精确标识符，改进聚焦的词法召回，并自动化 CLI 验收与 Skill 行为评估。"
+        ]
+      },
+      "repository": "oceanbase/powercontext",
+      "url": "https://github.com/oceanbase/powercontext",
+      "prs": [
+        {
+          "number": 2043,
+          "title": {
+            "en": "feat(kimi-code): add workspace Scope bindings",
+            "zh": "为 Kimi Code 增加工作目录 Scope 绑定"
+          },
+          "summary": {
+            "en": "Proposes per-workspace Scope resolution, bind/unbind commands, and current versus historical Scope diagnostics.",
+            "zh": "提议按工作目录解析 Scope，增加绑定 / 解绑命令，并区分当前选择与历史运行 Scope。"
+          },
+          "state": "open",
+          "url": "https://github.com/oceanbase/powercontext/pull/2043",
+          "createdAt": "2026-10-17",
+          "mergedAt": null
+        },
+        {
+          "number": 2011,
+          "title": {
+            "en": "fix(memory): preserve source language and improve text recall",
+            "zh": "保留记忆来源语言，改进文本召回"
+          },
+          "summary": {
+            "en": "Preserves source language and exact identifiers during memory processing; narrows search guidance for lexical recall.",
+            "zh": "在记忆处理时保留来源语言与精确标识符，收紧搜索指导以改进词法召回。"
+          },
+          "state": "merged",
+          "url": "https://github.com/oceanbase/powercontext/pull/2011",
+          "createdAt": "2026-10-15",
+          "mergedAt": "2026-10-15"
+        },
+        {
+          "number": 1988,
+          "title": {
+            "en": "feat(kimi-code): add Hook runtime observations",
+            "zh": "增加 Kimi Code Hook 运行观测"
+          },
+          "summary": {
+            "en": "Records bounded Hook-stage observations and adds read-only runtime diagnostics without storing prompt content or credentials.",
+            "zh": "记录有界的 Hook 阶段观测，增加只读运行诊断，不保存提示词正文或凭据。"
+          },
+          "state": "merged",
+          "url": "https://github.com/oceanbase/powercontext/pull/1988",
+          "createdAt": "2026-10-13",
+          "mergedAt": "2026-10-14"
+        },
+        {
+          "number": 1974,
+          "title": {
+            "en": "ci: add Kimi Code real-host acceptance",
+            "zh": "增加 Kimi Code 真实宿主 CI 验收"
+          },
+          "summary": {
+            "en": "Adds Windows/Linux acceptance using the actual Kimi CLI and a real Server/SQLite with controlled inference.",
+            "zh": "使用真实 Kimi CLI、Server 与 SQLite，在受控推理条件下增加 Windows / Linux CI 验收。"
+          },
+          "state": "merged",
+          "url": "https://github.com/oceanbase/powercontext/pull/1974",
+          "createdAt": "2026-10-13",
+          "mergedAt": "2026-10-13"
+        },
+        {
+          "number": 1964,
+          "title": {
+            "en": "feat: add minimal Kimi Code integration",
+            "zh": "实现 Kimi Code 最小集成"
+          },
+          "summary": {
+            "en": "Adds managed installation, native MCP memory tools, prompt preparation/capture, and read-only setup diagnostics.",
+            "zh": "增加托管安装、原生 MCP 记忆工具、提示词准备与采集，以及只读安装诊断。"
+          },
+          "state": "merged",
+          "url": "https://github.com/oceanbase/powercontext/pull/1964",
+          "createdAt": "2026-10-12",
+          "mergedAt": "2026-10-13"
+        },
+        {
+          "number": 1850,
+          "title": {
+            "en": "test(zcode): automate CLI acceptance and skill behavior evaluation",
+            "zh": "自动化 ZCode CLI 验收与 Skill 行为评估"
+          },
+          "summary": {
+            "en": "Pins real CLI acceptance in CI and adds a separate Skill evaluation harness with explicit evidence boundaries.",
+            "zh": "在 CI 中固定真实 CLI 验收环境，另建 Skill 行为评估工具，明确不同证据能验证的范围。"
+          },
+          "state": "merged",
+          "url": "https://github.com/oceanbase/powercontext/pull/1850",
+          "createdAt": "2026-10-04",
+          "mergedAt": "2026-10-12"
+        },
+        {
+          "number": 1814,
+          "title": {
+            "en": "feat(zcode): add workflows, runtime diagnostics and lifecycle hooks",
+            "zh": "扩展 ZCode 工作流、运行诊断与生命周期 Hook"
+          },
+          "summary": {
+            "en": "Adds Scope workflows, runtime observations, optional Stop handling, receipt recovery, and repeatable host acceptance.",
+            "zh": "增加 Scope 工作流、运行观测、可选 Stop 处理、回执恢复及可重复的宿主验收。"
+          },
+          "state": "merged",
+          "url": "https://github.com/oceanbase/powercontext/pull/1814",
+          "createdAt": "2026-09-30",
+          "mergedAt": "2026-10-01"
+        },
+        {
+          "number": 1776,
+          "title": {
+            "en": "docs(zcode): align README with validated scenarios",
+            "zh": "对齐 ZCode README 与已验证场景"
+          },
+          "summary": {
+            "en": "Documentation follow-up to distinguish validated scenarios and transport limits; closed without merging.",
+            "zh": "文档跟进，区分已验证场景与传输条件限制；该 PR 已关闭，未合并。"
+          },
+          "state": "closed",
+          "url": "https://github.com/oceanbase/powercontext/pull/1776",
+          "createdAt": "2026-09-28",
+          "mergedAt": null
+        },
+        {
+          "number": 1752,
+          "title": {
+            "en": "feat(zcode): integrate PowerContext with ZCode CLI and Windows desktop",
+            "zh": "接入 ZCode CLI 与 Windows 桌面端"
+          },
+          "summary": {
+            "en": "Introduces the ZCode integration with prompt capture, native MCP access, setup/doctor, and Memory/Handoff guidance.",
+            "zh": "首次接入 ZCode，提供提示词采集、原生 MCP、安装与诊断，以及 Memory / Handoff 使用指导。"
+          },
+          "state": "merged",
+          "url": "https://github.com/oceanbase/powercontext/pull/1752",
+          "createdAt": "2026-09-27",
+          "mergedAt": "2026-09-28"
+        }
+      ]
+    },
+    {
+      "id": "loopx",
+      "name": "LoopX",
+      "overview": {
+        "en": "A local-first control plane for long-horizon agents and personal agent teams.",
+        "zh": "面向长期运行智能体与个人智能体团队的本地优先控制平面。"
+      },
+      "summary": {
+        "en": "My contributions focus on native host control, traceable execution evidence, and reliable collaboration and recovery on Windows.",
+        "zh": "我的贡献集中在原生宿主控制、可追溯的执行证据，以及 Windows 下的协作与恢复可靠性。"
+      },
+      "highlights": {
+        "en": [
+          "ZCode Goal control: explicitly managed CLI sessions with model selection, start/pause/resume/stop, status readback, and Core quota admission and revocation.",
+          "Execution evidence: reconcile native Codex sub-agent events with Turns; execute opt-in, SHA-pinned public GitHub research with independent admission and ledger readback.",
+          "Reliability fixes: Windows peer handoffs and long paths, configuration backup/restore, chat append recovery, lock sidecars, blocked-Todo channel notices, public-safety validation, and shared CI contracts."
+        ],
+        "zh": [
+          "ZCode Goal 控制：显式托管 CLI 会话，支持模型选择、启动 / 暂停 / 恢复 / 停止、状态回读，以及 Core 配额准入与撤销。",
+          "执行证据：将 Codex 原生子智能体事件与 Turn 对齐；按明确 SHA 执行可选的公开 GitHub 研究，并经独立准入写入研究账本、验证回读。",
+          "可靠性修复：Windows 同伴交接与长路径、配置备份恢复、聊天事件追加恢复、锁文件扫描、阻塞 Todo 通知、公开数据安全校验及共享 CI 契约。"
+        ]
+      },
+      "repository": "loopx-project/loopx",
+      "url": "https://github.com/loopx-project/loopx",
+      "prs": [
+        {
+          "number": 5752,
+          "title": {
+            "en": "feat(zcode): add host diagnostics and managed native Goal control",
+            "zh": "增加 ZCode 宿主诊断与托管原生 Goal 控制"
+          },
+          "summary": {
+            "en": "Connects owned CLI sessions to existing Goals and registered agents, with lifecycle control, quota gates, and readback.",
+            "zh": "将受控 CLI 会话关联到已有 Goal 与注册 Agent，提供生命周期控制、配额准入与状态回读。"
+          },
+          "state": "merged",
+          "url": "https://github.com/loopx-project/loopx/pull/5752",
+          "createdAt": "2026-10-06",
+          "mergedAt": "2026-10-13"
+        },
+        {
+          "number": 5606,
+          "title": {
+            "en": "fix(chat): reconcile events before retrying failed append",
+            "zh": "重试聊天事件追加前先核对已写入记录"
+          },
+          "summary": {
+            "en": "Uses stable append identities and reconciles visible rows before retrying, preventing duplicate progress and answer deltas.",
+            "zh": "以稳定追加标识核对已写入记录后再重试，避免重复进度与回答增量。"
+          },
+          "state": "merged",
+          "url": "https://github.com/loopx-project/loopx/pull/5606",
+          "createdAt": "2026-10-04",
+          "mergedAt": "2026-10-05"
+        },
+        {
+          "number": 5603,
+          "title": {
+            "en": "fix(collaboration): qualify long Windows workspace inputs",
+            "zh": "修复 Windows 长路径工作区输入读取"
+          },
+          "summary": {
+            "en": "Routes workspace inputs through the native-path adapter while preserving confinement against external junction targets.",
+            "zh": "通过原生路径适配读取长路径输入，同时继续拒绝通过目录联接访问工作区外部文件。"
+          },
+          "state": "merged",
+          "url": "https://github.com/loopx-project/loopx/pull/5603",
+          "createdAt": "2026-10-04",
+          "mergedAt": "2026-10-05"
+        },
+        {
+          "number": 5602,
+          "title": {
+            "en": "fix(backup): complete configuration checkpoints on Windows",
+            "zh": "修复 Windows 配置检查点备份与恢复"
+          },
+          "summary": {
+            "en": "Fixes export file locking and restore-directory publication without overwriting existing checkpoints.",
+            "zh": "修复导出文件占用与恢复目录发布问题，并防止覆盖已有检查点。"
+          },
+          "state": "merged",
+          "url": "https://github.com/loopx-project/loopx/pull/5602",
+          "createdAt": "2026-10-04",
+          "mergedAt": "2026-10-05"
+        },
+        {
+          "number": 5526,
+          "title": {
+            "en": "fix(ci): restore shared source qualification contracts",
+            "zh": "修复共享源码验证的 CI 契约"
+          },
+          "summary": {
+            "en": "Aligns source qualification fixtures and module placement with current contracts while retaining policy and output limits.",
+            "zh": "使源码验证夹具与模块位置符合当前契约，保留运行策略和输出上限。"
+          },
+          "state": "merged",
+          "url": "https://github.com/loopx-project/loopx/pull/5526",
+          "createdAt": "2026-10-03",
+          "mergedAt": "2026-10-03"
+        },
+        {
+          "number": 5459,
+          "title": {
+            "en": "feat(research): execute public GitHub evidence with auditable downstream readback",
+            "zh": "执行可审计回读的公开 GitHub 研究证据"
+          },
+          "summary": {
+            "en": "Implements opt-in, SHA-pinned public retrieval with independent parent admission and idempotent research-ledger readback.",
+            "zh": "实现可选的 SHA 固定公开检索，经父级独立准入写入研究账本，并支持幂等回读。"
+          },
+          "state": "merged",
+          "url": "https://github.com/loopx-project/loopx/pull/5459",
+          "createdAt": "2026-10-02",
+          "mergedAt": "2026-10-03"
+        },
+        {
+          "number": 5456,
+          "title": {
+            "en": "fix(collaboration): qualify existing peer handoffs on Windows",
+            "zh": "验证 Windows 已有同伴的任务交接"
+          },
+          "summary": {
+            "en": "Qualifies real peer handoffs with Windows long-lock-path handling, byte-preserving inputs, and typed context grants.",
+            "zh": "验证真实同伴交接，处理 Windows 长锁路径、输入字节保真与类型化上下文授权。"
+          },
+          "state": "merged",
+          "url": "https://github.com/loopx-project/loopx/pull/5456",
+          "createdAt": "2026-10-02",
+          "mergedAt": "2026-10-03"
+        },
+        {
+          "number": 5455,
+          "title": {
+            "en": "fix(subagents): reconcile native Codex host events with Turns",
+            "zh": "将 Codex 原生宿主事件与 Turn 对齐"
+          },
+          "summary": {
+            "en": "Reconciles native sub-agent decisions/results with owned Turns and keeps replayed wait results tied to their original invocation.",
+            "zh": "将原生子智能体决策与结果对齐到所属 Turn，确保重放的等待结果仍绑定原调用。"
+          },
+          "state": "merged",
+          "url": "https://github.com/loopx-project/loopx/pull/5455",
+          "createdAt": "2026-10-02",
+          "mergedAt": "2026-10-03"
+        },
+        {
+          "number": 5452,
+          "title": {
+            "en": "fix(lark): deliver blocked Todo notices through Goal Channel",
+            "zh": "通过 Goal Channel 发送阻塞 Todo 通知"
+          },
+          "summary": {
+            "en": "Adds opt-in blocked-Todo notices with destination checks, deduplication, and recovery receipts; live Lark transport remains unqualified.",
+            "zh": "增加可选阻塞 Todo 通知，提供目标校验、去重与恢复回执；尚未完成真实飞书传输验收。"
+          },
+          "state": "merged",
+          "url": "https://github.com/loopx-project/loopx/pull/5452",
+          "createdAt": "2026-10-02",
+          "mergedAt": "2026-10-02"
+        },
+        {
+          "number": 5400,
+          "title": {
+            "en": "fix(collaboration): ignore Windows lock holder sidecars in inbox scans",
+            "zh": "扫描收件箱时忽略 Windows 锁持有者辅助文件"
+          },
+          "summary": {
+            "en": "Filters scans to canonical inbox record names so lock sidecars are not parsed as peer records.",
+            "zh": "只扫描规范收件箱记录名，避免将锁持有者辅助文件误解析为同伴记录。"
+          },
+          "state": "merged",
+          "url": "https://github.com/loopx-project/loopx/pull/5400",
+          "createdAt": "2026-10-01",
+          "mergedAt": "2026-10-02"
+        },
+        {
+          "number": 5109,
+          "title": {
+            "en": "fix(public-safety): reject non-string mapping field names",
+            "zh": "拒绝公开数据映射中的非字符串字段名"
+          },
+          "summary": {
+            "en": "Rejects non-string mapping keys before public-safety classification, preserving existing string-field checks.",
+            "zh": "在公开数据安全分类前拒绝非字符串映射键，保留既有字符串字段检查。"
+          },
+          "state": "merged",
+          "url": "https://github.com/loopx-project/loopx/pull/5109",
+          "createdAt": "2026-09-26",
+          "mergedAt": "2026-09-26"
+        }
+      ]
+    }
+  ]
+}
