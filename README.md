@@ -29,6 +29,8 @@ Search matches both languages' article titles, summaries, topics, and body text 
 
 The source notes are based on PowerContext #1752 and DeepSeek-Reasonix #8097/#7210. Their publication date is the date the notes were written, separate from the upstream PR merge date. No personal contact information or legal name is included. Historical Git commits and external profile information are unchanged.
 
+The September 22 Jev article is a first-person project note with inline links to TypeSafe's launch/docs and the corresponding `dsh-jev-plugin` source snapshot. It has a complete Chinese/English pair and does not use the PR-based article badge.
+
 ## Update contributions and projects
 
 Search upstream PRs with `repo:oceanbase/powercontext is:pr author:jackie-cqz` and `repo:loopx-project/loopx is:pr author:jackie-cqz`, including every result page. Read each PR's detail to distinguish merged from closed without merging, then update `content/contributions.json`, both translated descriptions, and `checkedAt`. These are dated snapshots, not live counters. Keep open proposals separate from delivered behavior in the descriptions. Historical source-based articles remain in the archive even when the featured contribution projects change.

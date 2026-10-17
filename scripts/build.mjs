@@ -133,4 +133,4 @@ for(const locale of ['en','zh']) {
 write('sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${sitemapUrls.map(url=>`<url><loc>${url}</loc></url>`).join('')}</urlset>\n`);
 write('robots.txt',`User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`);
 write('.nojekyll','');
-console.log(`Built ${pairs.length} bilingual notes, 16 HTML pages, two RSS feeds, and sitemap.`);
+console.log(`Built ${pairs.length} bilingual notes, ${2*(5+pairs.length)} HTML pages, two RSS feeds, and sitemap.`);
