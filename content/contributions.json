@@ -16,12 +16,12 @@
       "highlights": {
         "en": [
           "ZCode integration: native MCP access, prompt capture, workspace Scope workflows, setup and diagnostics, plus bounded lifecycle handling.",
-          "Kimi Code integration: a managed plugin, native memory tools, Hook observations, and real-host acceptance on Windows and Linux. Workspace Scope bindings are proposed in the open PR below.",
+          "Kimi Code integration: a managed plugin, native memory tools, Hook observations, and real-host acceptance on Windows and Linux.",
           "Memory and validation: preserve source language and exact identifiers, improve focused lexical recall, and automate CLI acceptance and Skill behavior evaluation."
         ],
         "zh": [
           "ZCode 集成：原生 MCP 访问、提示词采集、工作目录 Scope 工作流、安装与诊断，以及有时限的生命周期处理。",
-          "Kimi Code 集成：托管插件、原生记忆工具、Hook 运行观测，以及 Windows / Linux 真实宿主验收；按工作目录绑定 Scope 的改动仍在下方开放 PR 中。",
+          "Kimi Code 集成：托管插件、原生记忆工具、Hook 运行观测，以及 Windows / Linux 真实宿主验收。",
           "记忆与验证：保留来源语言和精确标识符，改进聚焦的词法召回，并自动化 CLI 验收与 Skill 行为评估。"
         ]
       },
