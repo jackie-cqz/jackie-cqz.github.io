@@ -1,0 +1,5 @@
+[
+  { "id": "Agent memory", "labels": { "en": "Agent memory", "zh": "智能体记忆" } },
+  { "id": "Developer tools", "labels": { "en": "Developer tools", "zh": "开发工具" } },
+  { "id": "Privacy computing", "labels": { "en": "Privacy computing", "zh": "隐私计算" } }
+]
