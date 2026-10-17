@@ -1,31 +1,27 @@
-# jackie-cqz.github.io
+# Field Notes — jackie-cqz.github.io
 
-A static, English-language research and engineering portfolio. Open-source contributions appear first, followed by concise personal projects: AgentMeld and DSH × TypeSafe Jev.
+An English-language technical blog about AI agents, memory, and developer tools. It uses the GitHub handle as its public identity. The homepage leads with writing; contributions and the two personal projects live on the About page.
 
-Project descriptions follow the public GitHub profile and upstream READMEs. Contribution details are grounded in these merged pull requests:
+## Write a note
 
-- [PowerContext #1752](https://github.com/oceanbase/powercontext/pull/1752): ZCode CLI and Windows desktop integration, setup/doctor commands, Memory/Handoff workflows, tests, and documentation.
-- [DeepSeek-Reasonix #7210](https://github.com/esengine/DeepSeek-Reasonix/pull/7210): configurable terminal themes and live session updates.
-- [DeepSeek-Reasonix #8097](https://github.com/esengine/DeepSeek-Reasonix/pull/8097): provider/plugin model grouping in Desktop and CLI.
+1. Add a Markdown file to `content/posts/`.
+2. Start with JSON front matter enclosed by lines containing `---`. Use an existing note as a template. Required fields: `slug`, `title`, `date` (`YYYY-MM-DD`), `topic`, and `summary`. For a source-based note, also supply `source` (a public HTTPS URL) and `sourceLabel`.
+3. Run `node scripts/build.mjs` from this directory. This regenerates the homepage, archive, article pages, RSS, sitemap, and 404 page.
+4. Preview the result with `python -m http.server 4174 --bind 127.0.0.1` and open `http://127.0.0.1:4174`.
+5. Commit the Markdown source and generated files together. GitHub Pages serves the root of `main`.
 
-The page identifies the role as Contributor and links to the upstream projects and original PRs.
+Node.js 20+ is sufficient; there are no package dependencies or remote assets. The small Markdown renderer supports paragraphs, second/third-level headings, unordered lists, fenced code, inline code, bold text, and HTTPS links. Raw HTML is escaped. The initial notes use public GitHub PRs as sources. They are source-based engineering notes, not claims that their original code has been revalidated for publication.
 
-## Preview
+## Layout and behavior
 
-Open `index.html` directly, or run `python -m http.server 4173` in this directory and visit `http://localhost:4173`.
+- `scripts/build.mjs`: shared page templates, source validation, Markdown renderer, and feed generation.
+- `styles.css`: responsive reading layouts, light/dark themes, and print styles.
+- `script.js`: local search, topic filtering, theme preferences, and code-copy controls.
+- `index.html`, `archive.html`, `about.html`, `posts/*/index.html`: generated, complete HTML. Reading and navigation work without JavaScript.
+- `feed.xml`, `sitemap.xml`, `robots.txt`, `404.html`: generated discovery and fallback files.
 
-## Publish
+Search matches article titles, summaries, topics, and body text locally. Search and topic selection are reflected in the URL. The RSS feed includes each note's summary and permanent URL. Theme preferences reuse the prior site's `portfolio-theme` key. There are no analytics, comment accounts, external fonts, or tracking scripts.
 
-GitHub Pages currently serves the root of the `main` branch. Merge the redesign pull request to publish. No build step, package installation, external fonts, or third-party scripts are needed.
+The source notes are based on PowerContext #1752 and DeepSeek-Reasonix #8097/#7210. Their publication date is the date the notes were written, separate from the upstream PR merge date. No personal contact information or legal name is included. Historical Git commits and external profile information are unchanged.
 
-## Edit
-
-- `index.html`: English content, sections, links, metadata, and SVG illustrations.
-- `styles.css`: responsive layouts, light/dark themes, and reduced-motion styles.
-- `script.js`: light/dark theme controls and the theme preference stored locally.
-
-Use the GitHub handle as the public identity. Do not add legal names, telephone numbers, personal email addresses, resumes, or identifying metadata. This redesign removes those details from the served page; it does not rewrite historical commits or change external GitHub profile content. Outbound links point only to public GitHub resources. Institution and internship references match the public profile.
-
-The system map is a conceptual illustration, not live runtime output. There are no analytics or outbound requests until a visitor follows a link.
-
-Licensed under the existing AGPL-3.0 license in `LICENSE`.
+Licensed under the repository's existing AGPL-3.0 license; see `LICENSE`.
