@@ -1,6 +1,6 @@
 # Field Notes — jackie-cqz.github.io
 
-A bilingual technical blog about agent memory, developer tools, and privacy computing. English pages retain their original URLs; Chinese pages live under `/zh/`. Every page has a paired language switch, and the homepage remembers explicit language choices. It uses the GitHub handle as its public identity. Contributions and the two personal projects live on the About page.
+A bilingual technical blog about agent memory, developer tools, and privacy computing. English pages retain their original URLs; Chinese pages live under `/zh/`. Every page has a paired language switch, and the homepage remembers explicit language choices. It uses the GitHub handle as its public identity. Internship experience, contributions, and the two personal projects live on the About page.
 
 ## Write a note
 
@@ -16,6 +16,7 @@ Node.js 20+ is sufficient; there are no package dependencies or remote assets. T
 
 - `scripts/build.mjs`: shared page templates, source validation, Markdown renderer, and feed generation.
 - `scripts/i18n.mjs`: English and Chinese interface text.
+- The About page places a bilingual Z.ai internship card before open-source contributions, highlighting work on the AutoClaw agent harness with official BigModel, Z.ai Chat, and AutoClaw links. No internship dates or unprovided performance claims are added. A sidebar navigation links to experience, contributions, and projects.
 - `content/topics.json`: ordered peer topics with stable query IDs and paired labels. Article topic names must match the catalog; sidebar counts and filters use this order.
 - `content/contributions.json`: bilingual PowerContext and LoopX contribution summaries and upstream PR metadata. Both About pages render simple `PR #number` links in a wrapping horizontal row. Per-PR descriptions, statuses, counts, and snapshot text are omitted from the page.
 - `styles.css`: responsive reading layouts, light/dark themes, and print styles.

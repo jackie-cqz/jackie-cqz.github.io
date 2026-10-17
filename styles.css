@@ -148,6 +148,26 @@ button:focus-visible,a:focus-visible,input:focus-visible {outline:2px solid var(
 .table-scroll th {background:var(--surface);font-weight:600;}
 .table-scroll tr:last-child td {border-bottom:0;}
 .about-layout>div {min-width:0;}
+.experience-card {padding:28px 30px;background:var(--paper);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:0 12px 12px 0;}
+.experience-meta {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+.experience-meta .eyebrow {font-size:var(--text-small);letter-spacing:.5px;}
+.experience-kind {color:var(--muted);font-size:var(--text-small);}
+.experience-card h3 {font-family:var(--serif);font-size:36px;font-weight:400;margin:20px 0 12px;line-height:1.3;}
+.experience-card h3 a {text-decoration:none;color:var(--ink);}
+.experience-card h3 a:hover {color:var(--accent);}
+.experience-card .experience-work {font-size:1.125rem;line-height:1.9;margin:0 0 24px;}
+.experience-product {padding:20px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);}
+.experience-product-heading {display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.experience-product h4 {font-size:22px;font-weight:550;line-height:1.5;margin:0;}
+.experience-product h4 a {text-decoration:none;}
+.experience-tag {font-size:var(--text-small);line-height:1.6;padding:3px 9px;background:var(--surface);color:var(--muted);border-radius:4px;}
+.experience-product p {font-size:var(--text-summary);line-height:1.9;color:var(--muted);margin:12px 0 0;}
+.experience-links {display:flex;align-items:center;flex-wrap:wrap;gap:8px 26px;padding-top:16px;font-size:var(--text-ui);}
+.experience-links a {display:inline-flex;align-items:center;min-height:36px;gap:5px;}
+.about-section-nav {display:grid;margin:0 0 35px;}
+.about-section-nav .eyebrow {margin-bottom:12px;}
+.about-section-nav>a {display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:var(--text-ui);line-height:1.6;min-height:44px;padding-block:8px;border-bottom:1px solid var(--line);}
+.about-section-nav>a>span {color:var(--accent);}
 .about-contribution {border-top:1px solid var(--line);padding:28px 0 20px;scroll-margin-top:30px;}
 .about-contribution h3 {font-family:var(--serif);font-size:30px;margin:4px 0 12px;}
 .about-contribution p {font-size:1.125rem;line-height:1.9;}
@@ -343,6 +363,9 @@ html[lang="zh-CN"] .feed-preview li a {font-family:var(--sans);font-size:20px;li
   .footer-caption {display:block;margin:10px 0 0;}
   .page-intro h1 {font-size:42px;}
   .about-project-grid,.related-grid {grid-template-columns:1fr;}
+  .experience-card {padding:22px 19px;}
+  .experience-card h3 {font-size:32px;}
+  .experience-product-heading {gap:9px;}
   .article-header h1 {font-size:38px;line-height:1.15;}
   .article-header>.note-meta {font-size:var(--text-meta);}
   .article-top>.mono {font-size:var(--text-meta);}
