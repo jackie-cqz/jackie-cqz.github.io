@@ -16,7 +16,7 @@ Node.js 20+ is sufficient; there are no package dependencies or remote assets. T
 
 - `scripts/build.mjs`: shared page templates, source validation, Markdown renderer, and feed generation.
 - `scripts/i18n.mjs`: English and Chinese interface text.
-- `content/contributions.json`: bilingual PowerContext and LoopX contribution summaries and every authored upstream PR, with a dated status snapshot. The generator renders all entries on both About pages; closed, unmerged work stays explicitly labeled.
+- `content/contributions.json`: bilingual PowerContext and LoopX contribution summaries and upstream PR metadata. Both About pages render simple `PR #number` links in a wrapping horizontal row. Per-PR descriptions, statuses, counts, and snapshot text are omitted from the page.
 - `styles.css`: responsive reading layouts, light/dark themes, and print styles.
 - `script.js`: local search, topic filtering, theme preferences, and code-copy controls.
 - `index.html`, `archive.html`, `about.html`, `posts/*/index.html`: generated, complete HTML. Reading and navigation work without JavaScript.
