@@ -1,6 +1,6 @@
 # Field Notes — jackie-cqz.github.io
 
-A bilingual technical blog about agent memory, developer tools, and privacy computing. English pages retain their original URLs; Chinese pages live under `/zh/`. Every page has a paired language switch, and the homepage remembers explicit language choices. It uses the GitHub handle as its public identity. Internship experience, contributions, and the two personal projects live on the About page.
+A bilingual technical blog about agent memory, developer tools, privacy computing, and motion control. English pages retain their original URLs; Chinese pages live under `/zh/`. Every page has a paired language switch, and the homepage remembers explicit language choices. It uses the GitHub handle as its public identity. Internship experience, contributions, and the two personal projects live on the About page.
 
 ## Write a note
 
@@ -42,5 +42,7 @@ Search upstream PRs with `repo:oceanbase/powercontext is:pr author:jackie-cqz` a
 To remove an article, delete its paired Markdown files and the generated English/Chinese `posts/<slug>/index.html`, then rebuild the site. A deployment based on an existing Git tree must include those file deletions, as well as regenerated indexes, related links, feeds, and sitemap.
 
 AgentMeld copy in `scripts/i18n.mjs` follows its current README: a Pi-powered, local-first group-chat workspace for AI coding teams, with consultation, confirmed handoffs, and task coordination as needed. Both the short sidebar copy and the About project card use that description.
+
+The Motion control topic contains two bilingual notes adapted from supplied project documents: VLM/VLA manipulation (June 1) and wheeled-leg PPO control (March 20). Model references link to original publications and upstream projects. The notes distinguish configuration, recorded training results, integration work, and future evaluation; illustrative code is labeled and local document paths are omitted. Related notes prefer the same topic.
 
 Licensed under the repository's existing AGPL-3.0 license; see `LICENSE`.
