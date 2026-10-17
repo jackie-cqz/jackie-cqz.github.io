@@ -48,6 +48,8 @@ button:focus-visible,a:focus-visible,input:focus-visible {outline:2px solid var(
 .header nav a[aria-current] {color:var(--accent);}
 .header nav a[aria-current]:after {content:"";position:absolute;bottom:3px;left:50%;width:4px;height:4px;background:var(--accent);border-radius:50%;}
 .header-actions {display:flex;gap:22px;align-items:center;font-family:var(--mono);font-size:10px;}
+.language-switch {display:inline-flex;align-items:center;justify-content:center;min-height:36px;min-width:27px;font-family:var(--sans);font-size:11px;}
+.language-switch:hover {color:var(--accent);}
 .rss-link {padding:10px 0;}
 #theme {padding:9px 0 9px 22px;display:flex;align-items:center;gap:7px;border:0;border-left:1px solid var(--line);background:none;font-family:var(--mono);font-size:10px;min-height:36px;}
 .blog-intro {padding:63px 0 43px;border-bottom:1px solid var(--line);}
@@ -181,6 +183,16 @@ button:focus-visible,a:focus-visible,input:focus-visible {outline:2px solid var(
 .related-grid h3 {font-family:var(--serif);font-size:27px;font-weight:400;line-height:1.3;max-width:360px;margin:17px 0;}
 .related-grid .mono {font-size:8px;color:var(--muted);}
 .not-found {min-height:55vh;border:0;padding-bottom:80px;}
+:lang(zh-CN) .brand-subtitle {letter-spacing:1px;}
+html[lang="zh-CN"] h1,html[lang="zh-CN"] h2,html[lang="zh-CN"] h3 {font-family:var(--sans);}
+html[lang="zh-CN"] .blog-intro h1 {font-size:62px;letter-spacing:-1.8px;line-height:1.4;}
+html[lang="zh-CN"] .featured-copy h3 {font-size:29px;line-height:1.5;}
+html[lang="zh-CN"] .note-row h3 {font-size:27px;line-height:1.5;}
+html[lang="zh-CN"] .article-header h1 {font-size:48px;line-height:1.5;}
+html[lang="zh-CN"] .prose h2 {font-size:26px;line-height:1.6;}
+html[lang="zh-CN"] .sidebar-intro h2 {font-size:23px;line-height:1.6;}
+html[lang="zh-CN"] .related-grid h3 {font-size:24px;line-height:1.6;}
+html[lang="zh-CN"] .feed-preview li a {font-family:var(--sans);font-size:18px;line-height:1.7;}
 .subscription-layout {display:grid;grid-template-columns:minmax(0,1fr) 275px;gap:65px;padding:45px 0 70px;}
 .subscription-guide {min-width:0;}
 .subscription-guide>h2,.feed-preview h2 {font-family:var(--serif);font-weight:400;font-size:29px;letter-spacing:-.5px;margin:0 0 18px;}
@@ -212,6 +224,9 @@ button:focus-visible,a:focus-visible,input:focus-visible {outline:2px solid var(
   .feed-preview {border-left:0;border-top:1px solid var(--line);padding:30px 0 0;}
 }
 @media(max-width:480px) {
+  html[lang="zh-CN"] .blog-intro h1 {font-size:39px;line-height:1.4;}
+  html[lang="zh-CN"] .article-header h1 {font-size:32px;line-height:1.5;}
+  html[lang="zh-CN"] .page-intro h1 {font-size:36px;line-height:1.5;}
   .subscription-layout {padding-top:30px;}
   .feed-address-panel {padding:18px;}
   .feed-address-controls {flex-direction:column;}

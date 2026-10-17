@@ -1,12 +1,12 @@
 # Field Notes — jackie-cqz.github.io
 
-An English-language technical blog about AI agents, memory, and developer tools. It uses the GitHub handle as its public identity. The homepage leads with writing; contributions and the two personal projects live on the About page.
+A bilingual technical blog about AI agents, memory, and developer tools. English pages retain their original URLs; Chinese pages live under `/zh/`. Every page has a paired language switch, and the homepage remembers explicit language choices. It uses the GitHub handle as its public identity. Contributions and the two personal projects live on the About page.
 
 ## Write a note
 
-1. Add a Markdown file to `content/posts/`.
+1. Add an English Markdown file to `content/posts/` and its Chinese translation with the same filename to `content/posts/zh/`.
 2. Start with JSON front matter enclosed by lines containing `---`. Use an existing note as a template. Required fields: `slug`, `title`, `date` (`YYYY-MM-DD`), `topic`, and `summary`. For a source-based note, also supply `source` (a public HTTPS URL) and `sourceLabel`.
-3. Run `node scripts/build.mjs` from this directory. This regenerates the homepage, archive, article pages, RSS, sitemap, and 404 page.
+3. Keep `slug`, `date`, source URL, and heading structure identical between translations; translate the title, summary, topic label, and Markdown body. Heading IDs are shared so article anchors survive language switching. Run `node scripts/build.mjs` to regenerate both languages, RSS feeds, sitemap, and 404 pages.
 4. Preview the result with `python -m http.server 4174 --bind 127.0.0.1` and open `http://127.0.0.1:4174`.
 5. Commit the Markdown source and generated files together. GitHub Pages serves the root of `main`.
 
@@ -15,13 +15,16 @@ Node.js 20+ is sufficient; there are no package dependencies or remote assets. T
 ## Layout and behavior
 
 - `scripts/build.mjs`: shared page templates, source validation, Markdown renderer, and feed generation.
+- `scripts/i18n.mjs`: English and Chinese interface text.
 - `styles.css`: responsive reading layouts, light/dark themes, and print styles.
 - `script.js`: local search, topic filtering, theme preferences, and code-copy controls.
 - `index.html`, `archive.html`, `about.html`, `posts/*/index.html`: generated, complete HTML. Reading and navigation work without JavaScript.
 - `subscribe.html`: visitor-facing RSS guide with a copyable feed address; visible RSS links go here.
 - `feed.xml`, `sitemap.xml`, `robots.txt`, `404.html`: generated discovery and fallback files. Feed autodiscovery still points directly to the XML.
 
-Search matches article titles, summaries, topics, and body text locally. Search and topic selection are reflected in the URL. The RSS feed includes each note's summary and permanent URL. Theme preferences reuse the prior site's `portfolio-theme` key. There are no analytics, comment accounts, external fonts, or tracking scripts.
+Search matches both languages' article titles, summaries, topics, and body text locally. Topic IDs remain stable between languages. The language switch preserves the current page, query, and article anchor; explicit choices are saved as `blog-language`. A return visit to the root homepage uses the saved choice, while explicit language-specific article links retain their language. Static links and Chinese content work without JavaScript.
+
+`/feed.xml` stays English; `/zh/feed.xml` contains Chinese summaries and article URLs. Each language's subscription page and RSS autodiscovery use the matching feed. Canonical URLs and language alternates identify each version for search engines. Theme preferences reuse `portfolio-theme`. There are no analytics, comment accounts, external fonts, or tracking scripts.
 
 The source notes are based on PowerContext #1752 and DeepSeek-Reasonix #8097/#7210. Their publication date is the date the notes were written, separate from the upstream PR merge date. No personal contact information or legal name is included. Historical Git commits and external profile information are unchanged.
 
