@@ -92,6 +92,56 @@
     input.addEventListener('input', () => filter(true));
     filter(false);
   }
+  const article = document.querySelector('.article-body');
+  const tocDetails = document.querySelector('.toc-contents');
+  if(article && tocDetails) {
+    const headings = [...article.querySelectorAll('h2[id],h3[id]')];
+    const links = [...tocDetails.querySelectorAll('nav a[href^="#"]')];
+    const groups = [...tocDetails.querySelectorAll('.toc-section')];
+    const progress = document.querySelector('.reading-progress');
+    const desktop = window.matchMedia('(min-width: 1001px)');
+    const resizeToc = () => {tocDetails.open = desktop.matches;};
+    resizeToc();
+    desktop.addEventListener('change', resizeToc);
+    root.classList.add('has-reading-tools');
+    progress.hidden = false;
+    let pending = false, currentId = '';
+    function updateReading() {
+      pending = false;
+      const rect = article.getBoundingClientRect();
+      const start = scrollY + rect.top;
+      const distance = Math.max(1, rect.height - innerHeight);
+      const fraction = Math.max(0, Math.min(1, (scrollY - start) / distance));
+      progress.firstElementChild.style.transform = `scaleX(${fraction})`;
+      let current = headings[0];
+      for(const heading of headings) {
+        if(heading.getBoundingClientRect().top <= 140) current = heading;
+        else break;
+      }
+      if(!current || current.id === currentId) return;
+      currentId = current.id;
+      const active = links.find(link => link.hash === '#'+currentId);
+      links.forEach(link => {
+        const selected = link === active;
+        link.classList.toggle('is-current',selected);
+        if(selected) link.setAttribute('aria-current','location');
+        else link.removeAttribute('aria-current');
+      });
+      groups.forEach(group => group.classList.toggle('is-active',group === active?.closest('.toc-section')));
+    }
+    function scheduleReading() {
+      if(pending) return;
+      pending = true;
+      requestAnimationFrame(updateReading);
+    }
+    tocDetails.addEventListener('click', event => {
+      if(!desktop.matches && event.target.closest('nav a[href^="#"]')) tocDetails.open = false;
+    });
+    window.addEventListener('scroll',scheduleReading,{passive:true});
+    window.addEventListener('resize',scheduleReading);
+    window.addEventListener('load',scheduleReading,{once:true});
+    updateReading();
+  }
   document.querySelectorAll('.copy-code').forEach(button => {
     if(!navigator.clipboard) return;
     button.hidden = false;
