@@ -140,6 +140,13 @@ button:focus-visible,a:focus-visible,input:focus-visible {outline:2px solid var(
 .prose a {color:var(--accent);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px;}
 .prose a:hover {text-decoration-color:var(--accent);}
 .prose code {font-size:.84em;font-family:var(--mono);background:var(--surface);padding:3px 5px;border-radius:2px;}
+.prose blockquote {margin:26px 0;padding:16px 20px;border-left:3px solid var(--accent);background:var(--surface);}
+.prose blockquote p {margin:0;}
+.table-scroll {max-width:100%;overflow-x:auto;margin:26px 0;border:1px solid var(--line);}
+.table-scroll table {width:100%;min-width:460px;border-collapse:collapse;font-size:var(--text-ui);line-height:1.8;}
+.table-scroll th,.table-scroll td {text-align:left;vertical-align:top;padding:12px 14px;border-bottom:1px solid var(--line);}
+.table-scroll th {background:var(--surface);font-weight:600;}
+.table-scroll tr:last-child td {border-bottom:0;}
 .about-layout>div {min-width:0;}
 .about-contribution {border-top:1px solid var(--line);padding:28px 0 20px;scroll-margin-top:30px;}
 .about-contribution h3 {font-family:var(--serif);font-size:30px;margin:4px 0 12px;}
@@ -186,6 +193,8 @@ button:focus-visible,a:focus-visible,input:focus-visible {outline:2px solid var(
 .article-end {border-top:1px solid var(--line);margin-top:35px;padding-top:25px;}
 .end-mark {font-size:24px;color:var(--accent);}
 .article-end p {font-size:var(--text-ui);color:var(--muted);line-height:1.9;}
+.prose .implementation-links {display:flex;flex-wrap:wrap;gap:8px 22px;list-style:none;padding:0;font-size:var(--text-ui);}
+.prose .implementation-links li {padding:0;margin:0;}
 .related-notes {border-top:1px solid var(--line);padding-block:35px 65px;}
 .related-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:25px;}
 .related-grid article {border:1px solid var(--line);padding:25px;}
