@@ -16,6 +16,7 @@ Node.js 20+ is sufficient; there are no package dependencies or remote assets. T
 
 - `scripts/build.mjs`: shared page templates, source validation, Markdown renderer, and feed generation.
 - `scripts/i18n.mjs`: English and Chinese interface text.
+- `content/contributions.json`: bilingual PowerContext and LoopX contribution summaries and every authored upstream PR, with a dated status snapshot. The generator renders all entries on both About pages; closed, unmerged work stays explicitly labeled.
 - `styles.css`: responsive reading layouts, light/dark themes, and print styles.
 - `script.js`: local search, topic filtering, theme preferences, and code-copy controls.
 - `index.html`, `archive.html`, `about.html`, `posts/*/index.html`: generated, complete HTML. Reading and navigation work without JavaScript.
@@ -27,5 +28,11 @@ Search matches both languages' article titles, summaries, topics, and body text 
 `/feed.xml` stays English; `/zh/feed.xml` contains Chinese summaries and article URLs. Each language's subscription page and RSS autodiscovery use the matching feed. Canonical URLs and language alternates identify each version for search engines. Theme preferences reuse `portfolio-theme`. There are no analytics, comment accounts, external fonts, or tracking scripts.
 
 The source notes are based on PowerContext #1752 and DeepSeek-Reasonix #8097/#7210. Their publication date is the date the notes were written, separate from the upstream PR merge date. No personal contact information or legal name is included. Historical Git commits and external profile information are unchanged.
+
+## Update contributions and projects
+
+Search upstream PRs with `repo:oceanbase/powercontext is:pr author:jackie-cqz` and `repo:loopx-project/loopx is:pr author:jackie-cqz`, including every result page. Read each PR's detail to distinguish merged from closed without merging, then update `content/contributions.json`, both translated descriptions, and `checkedAt`. These are dated snapshots, not live counters. Keep open proposals separate from delivered behavior in the descriptions. Historical source-based articles remain in the archive even when the featured contribution projects change.
+
+AgentMeld copy in `scripts/i18n.mjs` follows its current README: a Pi-powered, local-first group-chat workspace for AI coding teams, with consultation, confirmed handoffs, and task coordination as needed. Both the short sidebar copy and the About project card use that description.
 
 Licensed under the repository's existing AGPL-3.0 license; see `LICENSE`.
