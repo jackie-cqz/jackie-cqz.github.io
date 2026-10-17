@@ -19,6 +19,24 @@
   systemTheme.addEventListener('change', updateTheme);
   updateTheme();
 
+  const copyFeed = document.querySelector('#copy-feed');
+  if(copyFeed && navigator.clipboard) {
+    copyFeed.hidden = false;
+    copyFeed.addEventListener('click', async () => {
+      const address = document.querySelector('#feed-url');
+      const status = document.querySelector('#feed-copy-status');
+      try {
+        await navigator.clipboard.writeText(address.value);
+        status.textContent = 'Feed URL copied. Paste it into your feed reader.';
+        copyFeed.textContent = 'Copied ✓';
+      } catch {
+        address.focus();
+        address.select();
+        status.textContent = 'Select the address and copy it manually.';
+      }
+    });
+  }
+
   const items = [...document.querySelectorAll('.note-item')];
   if(items.length) {
     const input = document.querySelector('#search');

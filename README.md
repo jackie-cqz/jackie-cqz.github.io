@@ -18,7 +18,8 @@ Node.js 20+ is sufficient; there are no package dependencies or remote assets. T
 - `styles.css`: responsive reading layouts, light/dark themes, and print styles.
 - `script.js`: local search, topic filtering, theme preferences, and code-copy controls.
 - `index.html`, `archive.html`, `about.html`, `posts/*/index.html`: generated, complete HTML. Reading and navigation work without JavaScript.
-- `feed.xml`, `sitemap.xml`, `robots.txt`, `404.html`: generated discovery and fallback files.
+- `subscribe.html`: visitor-facing RSS guide with a copyable feed address; visible RSS links go here.
+- `feed.xml`, `sitemap.xml`, `robots.txt`, `404.html`: generated discovery and fallback files. Feed autodiscovery still points directly to the XML.
 
 Search matches article titles, summaries, topics, and body text locally. Search and topic selection are reflected in the URL. The RSS feed includes each note's summary and permanent URL. Theme preferences reuse the prior site's `portfolio-theme` key. There are no analytics, comment accounts, external fonts, or tracking scripts.
 
