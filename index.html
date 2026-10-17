@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-locale="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="theme-color" content="#f8f7f3"><title>Field Notes · jackie-cqz</title><meta name="description" content="An engineering notebook on AI agents, memory, and developer tools by jackie-cqz."><meta property="og:title" content="Field Notes · jackie-cqz"><meta property="og:description" content="An engineering notebook on AI agents, memory, and developer tools by jackie-cqz."><meta property="og:type" content="website"><meta property="og:url" content="https://jackie-cqz.github.io/"><link rel="canonical" href="https://jackie-cqz.github.io/"><link rel="alternate" hreflang="en" href="https://jackie-cqz.github.io/"><link rel="alternate" hreflang="zh-CN" href="https://jackie-cqz.github.io/zh/"><link rel="alternate" hreflang="x-default" href="https://jackie-cqz.github.io/"><link rel="alternate" type="application/rss+xml" title="jackie-cqz — Field Notes" href="/feed.xml"><link rel="icon" href="/favicon.svg"><script>try{const t=localStorage.getItem('portfolio-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;if(document.documentElement.dataset.locale==='en'&&localStorage.getItem('blog-language')==='zh'&&(location.pathname==='/'||location.pathname==='/index.html'))location.replace('/zh/'+location.search+location.hash);}catch{}</script><link rel="stylesheet" href="/styles.css"><script src="/script.js" defer></script></head><body><a class="skip-link" href="#main">Skip to content</a><header class="header shell"><a class="brand" href="/"><span class="brand-mark" aria-hidden="true">j<span>.</span></span><span>jackie-cqz<span class="brand-subtitle">FIELD NOTES ON SOFTWARE &amp; AI</span></span></a><nav aria-label="Main navigation"><a href="/" aria-current="page">Writing</a><a href="/archive.html">Archive</a><a href="/about.html">About</a></nav><div class="header-actions"><a id="language-switch" class="language-switch" href="/zh/" hreflang="zh-CN" lang="zh-CN" data-language="zh" aria-label="Switch to Chinese">中文</a><a class="rss-link" href="/subscribe.html">RSS <span aria-hidden="true">↗</span></a><button id="theme" type="button" aria-label="Switch to dark mode" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14A8.5 8.5 0 0 1 10 3.5 8.5 8.5 0 1 0 20.5 14Z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span class="theme-label">Dark</span></button></div></header><main id="main" class="shell"><section class="blog-intro"><p class="eyebrow"><span class="orange-dot"></span> AN ENGINEERING NOTEBOOK</p><h1>Thinking in systems<span class="accent">.</span></h1><div class="intro-bottom"><p>Notes on AI agents, memory, and the craft of building software.<br>Small details. Longer threads.</p><span class="edition mono">03 NOTES & COUNTING<br>EST. 2026</span></div></section><div class="index-layout"><section id="notes" class="notes-column" aria-labelledby="notes-title"><div class="section-title"><h2 id="notes-title">The latest notes</h2><span id="result-count" class="mono" role="status" aria-live="polite">03 ENTRIES</span></div><div class="filter-bar js-controls" hidden><div class="topic-filters" role="group" aria-label="Filter notes by topic"><button type="button" data-topic="all" aria-pressed="true">All notes</button><button type="button" data-topic="Agent memory" aria-pressed="false">Agent memory</button><button type="button" data-topic="Developer tools" aria-pressed="false">Developer tools</button></div><label class="search-box"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><span class="sr-only">Search notes</span><input id="search" type="search" placeholder="Search notes…" autocomplete="off"></label></div><div class="note-list"><article class="note-item" data-topic-name="Agent memory" data-search="an agent&#39;s memory should outlive its session a closer look at prompt capture, durable context, and fresh-session recall through the powercontext integration for zcode. agent memory 
+<html lang="en" data-locale="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="theme-color" content="#f8f7f3"><title>Field Notes · jackie-cqz</title><meta name="description" content="An engineering notebook on AI agents, memory, and developer tools by jackie-cqz."><meta property="og:title" content="Field Notes · jackie-cqz"><meta property="og:description" content="An engineering notebook on AI agents, memory, and developer tools by jackie-cqz."><meta property="og:type" content="website"><meta property="og:url" content="https://jackie-cqz.github.io/"><link rel="canonical" href="https://jackie-cqz.github.io/"><link rel="alternate" hreflang="en" href="https://jackie-cqz.github.io/"><link rel="alternate" hreflang="zh-CN" href="https://jackie-cqz.github.io/zh/"><link rel="alternate" hreflang="x-default" href="https://jackie-cqz.github.io/"><link rel="alternate" type="application/rss+xml" title="jackie-cqz — Field Notes" href="/feed.xml"><link rel="icon" href="/favicon.svg"><script>try{const t=localStorage.getItem('portfolio-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;if(document.documentElement.dataset.locale==='en'&&localStorage.getItem('blog-language')==='zh'&&(location.pathname==='/'||location.pathname==='/index.html'))location.replace('/zh/'+location.search+location.hash);}catch{}</script><link rel="stylesheet" href="/styles.css"><script src="/script.js" defer></script></head><body><a class="skip-link" href="#main">Skip to content</a><header class="header shell"><a class="brand" href="/"><span class="brand-mark" aria-hidden="true">j<span>.</span></span><span>jackie-cqz<span class="brand-subtitle">FIELD NOTES ON SOFTWARE &amp; AI</span></span></a><nav aria-label="Main navigation"><a href="/" aria-current="page">Writing</a><a href="/archive.html">Archive</a><a href="/about.html">About</a></nav><div class="header-actions"><a id="language-switch" class="language-switch" href="/zh/" hreflang="zh-CN" lang="zh-CN" data-language="zh" aria-label="Switch to Chinese">中文</a><a class="rss-link" href="/subscribe.html">RSS <span aria-hidden="true">↗</span></a><button id="theme" type="button" aria-label="Switch to dark mode" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14A8.5 8.5 0 0 1 10 3.5 8.5 8.5 0 1 0 20.5 14Z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span class="theme-label">Dark</span></button></div></header><main id="main" class="shell"><section class="blog-intro"><p class="eyebrow"><span class="orange-dot"></span> AN ENGINEERING NOTEBOOK</p><h1>Thinking in systems<span class="accent">.</span></h1><div class="intro-bottom"><p>Notes on AI agents, memory, and the craft of building software.<br>Small details. Longer threads.</p><span class="edition mono">04 NOTES & COUNTING<br>EST. 2026</span></div></section><div class="index-layout"><section id="notes" class="notes-column" aria-labelledby="notes-title"><div class="section-title"><h2 id="notes-title">The latest notes</h2><span id="result-count" class="mono" role="status" aria-live="polite">04 ENTRIES</span></div><div class="filter-bar js-controls" hidden><div class="topic-filters" role="group" aria-label="Filter notes by topic"><button type="button" data-topic="all" aria-pressed="true">All notes</button><button type="button" data-topic="Agent memory" aria-pressed="false">Agent memory</button><button type="button" data-topic="Developer tools" aria-pressed="false">Developer tools</button></div><label class="search-box"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><span class="sr-only">Search notes</span><input id="search" type="search" placeholder="Search notes…" autocomplete="off"></label></div><div class="note-list"><article class="note-item" data-topic-name="Agent memory" data-search="an agent&#39;s memory should outlive its session a closer look at prompt capture, durable context, and fresh-session recall through the powercontext integration for zcode. agent memory 
 a useful test for an agent memory integration is simple: close the conversation, open another one, and ask the agent to continue. the interesting question is whether the new session can recover the right context, with a connection to where that context came from.
 
 this note examines the zcode integration introduced in powercontext pr #1752. the implementation and validation details below come from that merged change. the architectural observations are a reading of that work, rather than a claim about every agent framework.
@@ -285,4 +285,192 @@ else:
 
 - [已合并的终端主题功能与验证记录](https://github.com/esengine/deepseek-reasonix/pull/7210)
 - [deepseek-reasonix 项目](https://github.com/esengine/deepseek-reasonix)
-"><div class="note-row"><span class="note-number mono">03</span><div><div class="note-meta"><span class="topic">Developer tools</span><span class="meta-separator">/</span><time datetime="2026-10-17">17 Oct 2026</time><span class="meta-separator">/</span><span>3 min read</span></div><h3><a href="/posts/terminal-theme-state/">A terminal theme is a state problem</a></h3><p>Follow app, light, and dark sound like three colors. In a running terminal, they are three policies for resolving and updating state.</p><a class="read-link" href="/posts/terminal-theme-state/">Read note <span aria-hidden="true">↗</span><span class="sr-only">: A terminal theme is a state problem</span></a></div></div></article></div><p id="empty-state" class="empty-state" hidden>No notes match this search. Try another topic or a shorter phrase.</p><div class="archive-cta"><span class="mono">EVERY NOTE, IN ONE PLACE.</span><a class="read-link" href="/archive.html">Browse the archive ↗</a></div></section><aside class="notebook-sidebar" aria-label="About the notebook"><section class="sidebar-intro"><p class="eyebrow"><span class="orange-dot"></span> THE NOTEBOOK</p><h2>Code. Context.<br>Things learned.</h2><p>I'm jackie-cqz. This is where I write about agent memory, developer tools, and the details that make AI systems work.</p><a class="read-link" href="/about.html">A little more about me ↗</a></section><section class="sidebar-section"><h2 class="eyebrow">EXPLORE BY TOPIC</h2><a class="topic-row" href="/?topic=Agent%20memory#notes"><span>Agent memory</span><span class="mono">01</span></a><a class="topic-row" href="/?topic=Developer%20tools#notes"><span>Developer tools</span><span class="mono">02</span></a></section><section class="sidebar-section"><h2 class="eyebrow">IN THE WORKSHOP</h2><a class="workshop-link" href="https://github.com/jackie-cqz/AgentMeld" target="_blank" rel="noopener noreferrer"><span>AgentMeld <span aria-hidden="true">↗</span></span><small>Pi-powered group chat for AI coding teams.</small></a><a class="workshop-link" href="https://github.com/jackie-cqz/dsh-jev-plugin" target="_blank" rel="noopener noreferrer"><span>DSH × TypeSafe Jev <span aria-hidden="true">↗</span></span><small>Typed decisions for agents.</small></a></section><section class="sidebar-section rss-note"><span class="rss-glyph" aria-hidden="true">◔</span><h2>Keep up, quietly.</h2><p>A feed for your reader. No inbox required.</p><a class="read-link" href="/subscribe.html">Subscribe via RSS ↗</a></section></aside></div></main><footer class="footer shell"><span class="footer-signature">jackie-cqz<span>.</span> <span class="footer-caption">A notebook, always in progress.</span></span><div><a href="/subscribe.html">RSS feed</a><a href="https://github.com/jackie-cqz" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="#main">Back to top ↑</a></div></footer></body></html>
+"><div class="note-row"><span class="note-number mono">03</span><div><div class="note-meta"><span class="topic">Developer tools</span><span class="meta-separator">/</span><time datetime="2026-10-17">17 Oct 2026</time><span class="meta-separator">/</span><span>3 min read</span></div><h3><a href="/posts/terminal-theme-state/">A terminal theme is a state problem</a></h3><p>Follow app, light, and dark sound like three colors. In a running terminal, they are three policies for resolving and updating state.</p><a class="read-link" href="/posts/terminal-theme-state/">Read note <span aria-hidden="true">↗</span><span class="sr-only">: A terminal theme is a state problem</span></a></div></div></article><article class="note-item" data-topic-name="Developer tools" data-search="i kept hearing about jev, so i built a dsh plugin what caught my attention about typesafe jev, and how i connected its small, typed decisions to deepseek harness. developer tools 
+jev has been coming up quite a bit lately. the part that made me stop and read was that it doesn&#39;t generate text. after spending so much time around models that write code and explain their reasoning, a model built around returning a decision felt worth a closer look.
+
+typesafe introduced it on september 15 as its first public system one model. the [launch post](https://typesafe.ai/blog/introducing-system-one-models-and-jev) talks about fast decisions that software can use directly. i was curious about the practical side: where would i actually put one of those calls in an agent?
+
+that became [dsh-jev-plugin](https://github.com/jackie-cqz/dsh-jev-plugin), a small plugin that lets a deepseek harness agent call jev.
+
+## what does it decide?
+
+think of a support message. before writing a reply, you might want to know which team should handle it, whether it sounds urgent, or where it falls on a severity scale. those questions have a small, defined answer space.
+
+jev takes the relevant information as `state`, along with a set of typed questions. the three primitives used by this plugin are:
+
+- `noul`: the probability that a statement is true, from 0 to 1.
+- `choice`: a selection from named options, with a probability distribution and confidence.
+- `score`: a score against ordered levels, also with a distribution and confidence.
+
+the [typesafe documentation](https://docs.typesafe.ai/) gives the full model of these requests. what appeals to me is how directly the answers fit into code: select a branch, rank a few candidates, or leave an ambiguous case for review.
+
+i wouldn&#39;t read “type-safe” as “always right.” an answer can have exactly the expected structure and still be a poor judgment. that distinction matters once the result starts changing what an agent does.
+
+## giving dsh another useful tool
+
+[deepseek harness](https://github.com/deepseek-ai/deepseek-harness) has a plugin architecture, which gave me a convenient place to start. i packaged the integration separately and used `dsh.bundle` to add a `tool-jev` entry to a profile.
+
+the agent&#39;s existing language model continues to handle the conversation and its work. it gets two additional tools: `jev_decide` for one question, and `jev_evaluate` for several questions or more detailed criteria.
+
+the call path is fairly short:
+
+```text
+dsh agent
+  -&gt; jev_decide / jev_evaluate
+  -&gt; shared jev service
+  -&gt; typesafe /v1/systemone
+  -&gt; structured result returned to dsh
+```
+
+inside the plugin, `ctx.tools.register(...)` registers the tools against a shared jev service. that service handles the request path, including configuration, cancellation, timeouts, and retries. keeping those details together means the two tools don&#39;t grow separate versions of the same http code.
+
+## start with one clear question
+
+here is an example of the arguments an agent could pass to `jev_decide`:
+
+```json
+{
+  &quot;state&quot;: &quot;the customer says their payment failed twice.&quot;,
+  &quot;question&quot;: &quot;which team should handle this request?&quot;,
+  &quot;kind&quot;: &quot;choice&quot;,
+  &quot;options&quot;: [&quot;billing&quot;, &quot;technical&quot;, &quot;sales&quot;]
+}
+```
+
+`state` supplies the material to judge. `question` says what to judge, and `options` bounds the answer. the plugin turns this into jev&#39;s native `questions` map, puts the question under `decision`, and sends it to `https://api.typesafe.ai/v1/systemone`.
+
+the result comes back to dsh with `model`, `answer`, and `usage`. i keep the complete json and add a short readable summary. the web client can also display a result card with the selected label, probabilities, or score, so inspecting a decision doesn&#39;t require digging through a large tool response.
+
+when the same input needs several judgments, `jev_evaluate` accepts the native question map. for example, a support message can be checked for department and urgency in one request. i would still phrase them as separate, specific questions.
+
+there is another small but useful piece: the bundled `jev-decisions` skill. registering a tool makes it available; the skill gives the agent guidance on when to reach for it and how to read the result. otherwise, it is quite easy to install a decision tool and continue doing every classification in the main model.
+
+## the profile is easy to overlook
+
+for a local source installation, the plugin directory first needs `npm ci --legacy-peer-deps`. with dsh already installed, i use a separate web profile and provide `typesafe_api_key` to the process that starts it:
+
+```sh
+export typesafe_api_key=&quot;your-typesafe-api-key&quot;
+dsh --profile jev-dev --from-default-profile web --dump-config
+dsh plugin --profile jev-dev add /absolute/path/to/dsh-jev-plugin
+dsh --profile jev-dev
+```
+
+the path in that example needs to be replaced with the actual checkout. in powershell, the environment-variable line becomes `$env:typesafe_api_key = &quot;your-typesafe-api-key&quot;`.
+
+the web-profile initialization is for a fresh profile name. adding a plugin directly to a new name creates a basic profile; it doesn&#39;t also turn on the web application. an existing web profile can skip that initialization. this is an easy detail to miss when all you want is to see the first result card.
+
+the plugin defaults to `jev-latest`. `/jev-status` reports its configuration and activity, which helps distinguish a missing key from an integration that has loaded but hasn&#39;t been called. the [project readme](https://github.com/jackie-cqz/dsh-jev-plugin#readme) carries the installation details as dsh evolves.
+
+## a check before a tool runs
+
+once the explicit tools were in place, i also added an optional check at dsh&#39;s `tools/pre-execute` hook. it sends the selected tool&#39;s name and arguments to jev for a risk score, then uses configured bands to allow the call, ask for approval, or deny it.
+
+that hook is off by default. enabling it adds a remote evaluation to tool execution, and its default error behavior is to allow the call. both choices need to be understood before using it in a workflow. a model score also needs testing against ordinary development commands, where unnecessary interruptions are very noticeable.
+
+there is a separate, optional offline rule layer for known command patterns. it runs before the semantic check, so a call already refused by a rule doesn&#39;t spend a jev request reaching the same outcome. i still treat these as aids for a workflow; permissions and isolation have their own jobs to do.
+
+## what i want to try next
+
+the question i keep coming back to is which small judgments are worth pulling out of the main agent loop. classification and candidate scoring seem like reasonable starting points. arithmetic can stay in code, and a complicated investigation still needs the agent to gather evidence and reason through it.
+
+i also want to keep the input focused. the `state` is sent to typesafe and recorded in the dsh session, so passing the entire conversation by habit would be a poor default. usually the decision should be explainable from a much smaller piece of context.
+
+for now, the useful experiment is simple: give dsh a well-scoped question, inspect the answer distribution, and see whether it helps with the next action. my next step is to collect a small set of everyday cases and look at the awkward ones, especially where the result changes or the model is uncertain.
+
+the implementation discussed here is the [september 22 source snapshot](https://github.com/jackie-cqz/dsh-jev-plugin/tree/6589a6018ef1112957de7fa3f7e275e02e46d9cf).
+ 听说 jev 挺火，我给 dsh 接了个插件 最近留意到 typesafe jev，想试试这种只返回判断结果的模型，便写了一个接入 deepseek harness 的小插件。 开发工具 
+最近刷到几次关于 jev 的讨论。最吸引我的是一句话：它不生成文本。平时接触的模型大多忙着写代码、解释思路，突然看到一个专门返回判断结果的模型，还挺想看看它到底怎么用。
+
+typesafe 在 9 月 15 日发布了这个模型，把它叫作 system one。[发布文章](https://typesafe.ai/blog/introducing-system-one-models-and-jev)讲的是一种能让软件直接使用的快速决策能力。我看完最想试的是：把它放进一个 agent 里，能在哪些地方派上用场？
+
+于是就有了 [dsh-jev-plugin](https://github.com/jackie-cqz/dsh-jev-plugin)，让 deepseek harness 里的 agent 也能调用 jev。
+
+## 它到底在判断什么
+
+拿一条客服消息来说，正式回复之前，往往先要判断该交给哪个团队、用户是不是很着急、问题大概有多严重。这些问题的答案范围其实很小。
+
+jev 的用法是，把相关信息放进 `state`，再给它一组指定了类型的问题。这个插件接了三种基本类型：
+
+- `noul`：判断一句话成立的概率，返回 0 到 1 之间的数。
+- `choice`：从指定标签中选一个，同时返回概率分布和置信度。
+- `score`：按有序等级打分，同样带有概率分布和置信度。
+
+[typesafe 文档](https://docs.typesafe.ai/)里有完整说明。我感兴趣的是，这样的结果很容易接进代码：选一条分支，给几个候选排个序，或者把拿不准的情况留给人看。
+
+当然，类型正确和判断正确是两回事。结果即使完全符合接口格式，也可能判断错。一旦这个结果会影响 agent 接下来做什么，就得把这件事放在心上。
+
+## 想给 dsh 多接一件顺手的工具
+
+[deepseek harness](https://github.com/deepseek-ai/deepseek-harness) 的插件架构正好适合拿来做这个尝试。我把集成写成独立包，通过 `dsh.bundle` 给 profile 加入一个 `tool-jev` 条目。
+
+agent 原来使用的语言模型继续负责对话和执行任务，工具箱里增加两个入口：单个问题用 `jev_decide`，多个问题或需要详细判断标准时用 `jev_evaluate`。
+
+整个调用过程不长：
+
+```text
+dsh agent
+  -&gt; jev_decide / jev_evaluate
+  -&gt; shared jev service
+  -&gt; typesafe /v1/systemone
+  -&gt; structured result returned to dsh
+```
+
+代码里通过 `ctx.tools.register(...)` 注册工具，两个工具共用 jev service。配置、取消、超时和重试也放在这一层处理，省得两个工具各自维护一套 http 调用逻辑。
+
+## 先把一个问题说清楚
+
+比如让 agent 判断一条消息该交给哪个团队，传给 `jev_decide` 的参数可以是这样：
+
+```json
+{
+  &quot;state&quot;: &quot;the customer says their payment failed twice.&quot;,
+  &quot;question&quot;: &quot;which team should handle this request?&quot;,
+  &quot;kind&quot;: &quot;choice&quot;,
+  &quot;options&quot;: [&quot;billing&quot;, &quot;technical&quot;, &quot;sales&quot;]
+}
+```
+
+`state` 是要看的材料，`question` 说明要判断什么，`options` 则把答案范围列出来。插件会把这些参数整理成 jev 原生的 `questions` map，把问题放在 `decision` 这个键下面，再请求 `https://api.typesafe.ai/v1/systemone`。
+
+回到 dsh 的结果包含 `model`、`answer` 和 `usage`。我保留完整 json，同时加了一行方便阅读的摘要。web 端还可以显示结果卡片，把标签、概率或评分直接展示出来，看一次判断不用再翻一大段工具输出。
+
+同一段材料需要判断好几件事时，可以换成 `jev_evaluate`，直接传原生的问题集合。比如一次看客服消息的部门归属和紧急程度，但每个问题还是尽量问得单一、明确。
+
+另外还配了一份 `jev-decisions` skill。工具注册进去，只是让 agent 能用；skill 则补上什么时候值得用、拿到答案后怎么看的说明。否则很容易出现装了一个决策工具，最后所有分类还是主模型自己做的情况。
+
+## 真接起来，容易漏的是 profile
+
+从本地源码安装，先在插件目录运行 `npm ci --legacy-peer-deps`。已经装好 dsh 的话，可以单独建一个 web profile，把 `typesafe_api_key` 交给启动 dsh 的进程：
+
+```sh
+export typesafe_api_key=&quot;your-typesafe-api-key&quot;
+dsh --profile jev-dev --from-default-profile web --dump-config
+dsh plugin --profile jev-dev add /absolute/path/to/dsh-jev-plugin
+dsh --profile jev-dev
+```
+
+里面的路径要换成实际源码目录。如果用 powershell，设置环境变量那行改成 `$env:typesafe_api_key = &quot;your-typesafe-api-key&quot;`。
+
+初始化 web profile 那一步只给全新的名称做一次。直接往一个新 profile 名称里装插件，只会创建基础配置，并不会顺带启用 web 应用；已经有 web profile 就可以跳过初始化。急着看第一张结果卡片时，这个细节还挺容易漏。
+
+默认模型是 `jev-latest`。会话里的 `/jev-status` 可以看配置和调用情况，方便分清是没有读到 key，还是插件加载了、但根本没被调用。dsh 还在迭代，具体安装细节会继续放在[项目 readme](https://github.com/jackie-cqz/dsh-jev-plugin#readme) 里维护。
+
+## 工具执行前，也可以问它一下
+
+显式调用的工具接好后，我还加了一个可选检查，挂在 dsh 的 `tools/pre-execute` 上。把指定工具的名字和参数交给 jev 评估风险，再按配置决定放行、请求人工确认，还是拒绝。
+
+这个 hook 默认关闭。开启以后，执行工具会多一次远程判断；判断服务出错时，默认行为是放行。这两点要先想清楚。评分阈值也得拿日常开发命令试，正常操作总被打断，使用起来会很难受。
+
+此外还有一层独立、可选的离线规则，用来匹配已知的命令形态。它先于语义检查运行，已经被规则拒绝的调用，就不必再花一次 jev 请求得到相同结果。至于权限和隔离，仍然由各自的机制负责。
+
+## 接下来想多试几个日常场景
+
+我现在比较想搞清楚的是，哪些小判断值得从主 agent 循环里单独拿出来。分类、候选打分看起来适合作为起点。算术交给代码，复杂调查则继续让 agent 找材料、理清过程。
+
+输入也想尽量给得克制一点。`state` 会发送到 typesafe，并进入 dsh 会话记录，所以不应该习惯性地把整段聊天都塞过去。一个小判断，最好能从一小段相关上下文里说清楚。
+
+目前这个尝试就是：给 dsh 一个范围明确的问题，看看返回的概率分布，再观察它对下一步操作有没有帮助。接下来想攒一组日常样例，尤其看看那些结果会变化、模型拿不准的情况，实际用起来是什么感觉。
+
+文中对应的是 [9 月 22 日的代码版本](https://github.com/jackie-cqz/dsh-jev-plugin/tree/6589a6018ef1112957de7fa3f7e275e02e46d9cf)。
+"><div class="note-row"><span class="note-number mono">04</span><div><div class="note-meta"><span class="topic">Developer tools</span><span class="meta-separator">/</span><time datetime="2026-09-22">22 Sept 2026</time><span class="meta-separator">/</span><span>6 min read</span></div><h3><a href="/posts/jev-in-deepseek-harness/">I kept hearing about Jev, so I built a DSH plugin</a></h3><p>What caught my attention about TypeSafe Jev, and how I connected its small, typed decisions to DeepSeek Harness.</p><a class="read-link" href="/posts/jev-in-deepseek-harness/">Read note <span aria-hidden="true">↗</span><span class="sr-only">: I kept hearing about Jev, so I built a DSH plugin</span></a></div></div></article></div><p id="empty-state" class="empty-state" hidden>No notes match this search. Try another topic or a shorter phrase.</p><div class="archive-cta"><span class="mono">EVERY NOTE, IN ONE PLACE.</span><a class="read-link" href="/archive.html">Browse the archive ↗</a></div></section><aside class="notebook-sidebar" aria-label="About the notebook"><section class="sidebar-intro"><p class="eyebrow"><span class="orange-dot"></span> THE NOTEBOOK</p><h2>Code. Context.<br>Things learned.</h2><p>I'm jackie-cqz. This is where I write about agent memory, developer tools, and the details that make AI systems work.</p><a class="read-link" href="/about.html">A little more about me ↗</a></section><section class="sidebar-section"><h2 class="eyebrow">EXPLORE BY TOPIC</h2><a class="topic-row" href="/?topic=Agent%20memory#notes"><span>Agent memory</span><span class="mono">01</span></a><a class="topic-row" href="/?topic=Developer%20tools#notes"><span>Developer tools</span><span class="mono">03</span></a></section><section class="sidebar-section"><h2 class="eyebrow">IN THE WORKSHOP</h2><a class="workshop-link" href="https://github.com/jackie-cqz/AgentMeld" target="_blank" rel="noopener noreferrer"><span>AgentMeld <span aria-hidden="true">↗</span></span><small>Pi-powered group chat for AI coding teams.</small></a><a class="workshop-link" href="https://github.com/jackie-cqz/dsh-jev-plugin" target="_blank" rel="noopener noreferrer"><span>DSH × TypeSafe Jev <span aria-hidden="true">↗</span></span><small>Typed decisions for agents.</small></a></section><section class="sidebar-section rss-note"><span class="rss-glyph" aria-hidden="true">◔</span><h2>Keep up, quietly.</h2><p>A feed for your reader. No inbox required.</p><a class="read-link" href="/subscribe.html">Subscribe via RSS ↗</a></section></aside></div></main><footer class="footer shell"><span class="footer-signature">jackie-cqz<span>.</span> <span class="footer-caption">A notebook, always in progress.</span></span><div><a href="/subscribe.html">RSS feed</a><a href="https://github.com/jackie-cqz" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="#main">Back to top ↑</a></div></footer></body></html>
