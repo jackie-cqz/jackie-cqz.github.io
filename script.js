@@ -1,14 +1,37 @@
 'use strict';
 (() => {
   const root = document.documentElement;
+  const chinese = root.lang === 'zh-CN';
+  const ui = chinese ? {
+    dark:'深色',light:'浅色',theme:dark=>`切换${dark?'浅色':'深色'}模式`,
+    copied:'已复制',copy:'复制',manual:'请手动选择复制',feedCopied:'订阅地址已复制，请粘贴到 RSS 阅读器。',
+    feedManual:'请选中订阅地址并手动复制。',count:n=>`${String(n).padStart(2,'0')} 篇文章`
+  } : {
+    dark:'Dark',light:'Light',theme:dark=>`Switch to ${dark?'light':'dark'} mode`,
+    copied:'Copied',copy:'Copy',manual:'Select to copy',feedCopied:'Feed URL copied. Paste it into your feed reader.',
+    feedManual:'Select the address and copy it manually.',count:n=>`${String(n).padStart(2,'0')} ${n===1?'ENTRY':'ENTRIES'}`
+  };
+  const languageSwitch = document.querySelector('#language-switch');
+  function syncLanguageLink() {
+    const target = new URL(languageSwitch.href);
+    target.search = location.search;
+    target.hash = location.hash;
+    languageSwitch.href = target.href;
+  }
+  syncLanguageLink();
+  languageSwitch.addEventListener('click', () => {
+    syncLanguageLink();
+    try {localStorage.setItem('blog-language',languageSwitch.dataset.language);} catch {}
+  });
+  window.addEventListener('hashchange',syncLanguageLink);
   const themeButton = document.querySelector('#theme');
   const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
   const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : systemTheme.matches;
   function updateTheme() {
     const dark = isDark();
     themeButton.setAttribute('aria-pressed', String(dark));
-    themeButton.setAttribute('aria-label', `Switch to ${dark ? 'light' : 'dark'} mode`);
-    themeButton.querySelector('.theme-label').textContent = dark ? 'Light' : 'Dark';
+    themeButton.setAttribute('aria-label', ui.theme(dark));
+    themeButton.querySelector('.theme-label').textContent = dark ? ui.light : ui.dark;
     document.querySelector('meta[name="theme-color"]').content = dark ? '#1b1e1b' : '#f8f7f3';
   }
   themeButton.addEventListener('click', () => {
@@ -27,12 +50,12 @@
       const status = document.querySelector('#feed-copy-status');
       try {
         await navigator.clipboard.writeText(address.value);
-        status.textContent = 'Feed URL copied. Paste it into your feed reader.';
-        copyFeed.textContent = 'Copied ✓';
+        status.textContent = ui.feedCopied;
+        copyFeed.textContent = `${ui.copied} ✓`;
       } catch {
         address.focus();
         address.select();
-        status.textContent = 'Select the address and copy it manually.';
+        status.textContent = ui.feedManual;
       }
     });
   }
@@ -55,13 +78,14 @@
         if(show) visible++;
       });
       buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.topic === topic)));
-      document.querySelector('#result-count').textContent = `${String(visible).padStart(2, '0')} ${visible === 1 ? 'ENTRY' : 'ENTRIES'}`;
+      document.querySelector('#result-count').textContent = ui.count(visible);
       document.querySelector('#empty-state').hidden = visible !== 0;
       if(saveUrl) {
         const url = new URL(location.href);
         if(topic === 'all') url.searchParams.delete('topic'); else url.searchParams.set('topic', topic);
         if(query) url.searchParams.set('q', input.value.trim()); else url.searchParams.delete('q');
         history.replaceState(null, '', url);
+        syncLanguageLink();
       }
     }
     buttons.forEach(button => button.addEventListener('click', () => {topic=button.dataset.topic;filter(true);}));
@@ -74,9 +98,9 @@
     button.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(button.closest('.code-block').querySelector('code').textContent);
-        button.textContent = 'Copied';
-        setTimeout(() => button.textContent='Copy', 1800);
-      } catch {button.textContent = 'Select to copy';}
+        button.textContent = ui.copied;
+        setTimeout(() => button.textContent=ui.copy, 1800);
+      } catch {button.textContent = ui.manual;}
     });
   });
 })();
