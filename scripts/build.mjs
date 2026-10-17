@@ -12,6 +12,8 @@ const write=(name,content)=>{const file=path.join(root,name);fs.mkdirSync(path.d
 const href=(locale,name='')=>`${locale==='zh'?'/zh/':'/'}${name}`;
 const external=(url,label)=>`<a href="${escape(url)}" target="_blank" rel="noopener noreferrer">${label}<span aria-hidden="true"> ↗</span></a>`;
 const contributions=JSON.parse(fs.readFileSync(path.join(root,'content/contributions.json'),'utf8'));
+const topicCatalog=JSON.parse(fs.readFileSync(path.join(root,'content/topics.json'),'utf8'));
+if(!Array.isArray(topicCatalog)||new Set(topicCatalog.map(topic=>topic.id)).size!==topicCatalog.length||topicCatalog.some(topic=>!topic.id||!topic.labels?.en||!topic.labels?.zh))throw new Error('Invalid topic catalog');
 if(contributions.author!=='jackie-cqz'||!/^\d{4}-\d{2}-\d{2}$/.test(contributions.checkedAt))throw new Error('Invalid contribution snapshot');
 for(const project of contributions.projects) {
   if(project.url!==`https://github.com/${project.repository}`||new Set(project.prs.map(pr=>pr.number)).size!==project.prs.length)throw new Error('Invalid contribution project');
@@ -98,8 +100,8 @@ for(const locale of ['en','zh']) {
   const t=messages[locale],posts=pairs.map(p=>p[locale]),other=locale==='en'?'zh':'en';
   const link=name=>href(locale,name),postHref=post=>link(`posts/${post.slug}/`),feedUrl=origin+link('feed.xml');
   const dateLabel=date=>new Intl.DateTimeFormat(locale==='zh'?'zh-CN':'en-GB',{day:'2-digit',month:locale==='zh'?'long':'short',year:'numeric',timeZone:'UTC'}).format(new Date(`${date}T12:00:00Z`));
-  const topics=[...new Set(posts.map(p=>p.topicId))].map(id=>({id,label:posts.find(p=>p.topicId===id).topic}));
-  for(const topic of topics)if(posts.some(p=>p.topicId===topic.id&&p.topic!==topic.label))throw new Error('Inconsistent translated topic labels');
+  const topics=topicCatalog.filter(topic=>posts.some(post=>post.topicId===topic.id)).map(topic=>({id:topic.id,label:topic.labels[locale]}));
+  for(const post of posts)if(!topics.some(topic=>topic.id===post.topicId&&topic.label===post.topic))throw new Error('Unknown topic or inconsistent translation');
   const metaLine=post=>`<span class="topic">${escape(post.topic)}</span><span class="meta-separator">/</span><time datetime="${post.date}">${dateLabel(post.date)}</time><span class="meta-separator">/</span><span>${t.minute(post.minutes)}</span>`;
   function header(current,pagePath) {
     return `<a class="skip-link" href="#main">${t.skip}</a><header class="header shell"><a class="brand" href="${link('')}"><span class="brand-mark" aria-hidden="true">j<span>.</span></span><span>jackie-cqz<span class="brand-subtitle">${escape(t.brand)}</span></span></a><nav aria-label="${t.navigation}">${[['',t.writing,'writing'],['archive.html',t.archive,'archive'],['about.html',t.about,'about']].map(([url,label,id])=>`<a href="${link(url)}"${current===id?' aria-current="page"':''}>${label}</a>`).join('')}</nav><div class="header-actions"><a id="language-switch" class="language-switch" href="${href(other,pagePath)}" hreflang="${messages[other].htmlLang}" lang="${messages[other].htmlLang}" data-language="${other}" aria-label="${t.switchAria}">${t.switchLabel}</a><a class="rss-link" href="${link('subscribe.html')}">RSS <span aria-hidden="true">↗</span></a><button id="theme" type="button" aria-label="${locale==='zh'?'切换深色模式':'Switch to dark mode'}" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14A8.5 8.5 0 0 1 10 3.5 8.5 8.5 0 1 0 20.5 14Z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span class="theme-label">${locale==='zh'?'深色':'Dark'}</span></button></div></header>`;

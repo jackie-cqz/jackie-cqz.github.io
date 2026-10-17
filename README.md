@@ -1,6 +1,6 @@
 # Field Notes — jackie-cqz.github.io
 
-A bilingual technical blog about AI agents, memory, and developer tools. English pages retain their original URLs; Chinese pages live under `/zh/`. Every page has a paired language switch, and the homepage remembers explicit language choices. It uses the GitHub handle as its public identity. Contributions and the two personal projects live on the About page.
+A bilingual technical blog about agent memory, developer tools, and privacy computing. English pages retain their original URLs; Chinese pages live under `/zh/`. Every page has a paired language switch, and the homepage remembers explicit language choices. It uses the GitHub handle as its public identity. Contributions and the two personal projects live on the About page.
 
 ## Write a note
 
@@ -16,6 +16,7 @@ Node.js 20+ is sufficient; there are no package dependencies or remote assets. T
 
 - `scripts/build.mjs`: shared page templates, source validation, Markdown renderer, and feed generation.
 - `scripts/i18n.mjs`: English and Chinese interface text.
+- `content/topics.json`: ordered peer topics with stable query IDs and paired labels. Article topic names must match the catalog; sidebar counts and filters use this order.
 - `content/contributions.json`: bilingual PowerContext and LoopX contribution summaries and upstream PR metadata. Both About pages render simple `PR #number` links in a wrapping horizontal row. Per-PR descriptions, statuses, counts, and snapshot text are omitted from the page.
 - `styles.css`: responsive reading layouts, light/dark themes, and print styles.
 - `script.js`: local search, topic filtering, theme preferences, and code-copy controls.
@@ -30,6 +31,8 @@ Search matches both languages' article titles, summaries, topics, and body text 
 The memory guide combines an engineering narrative with ZCode setup, automatic-memory verification, handoffs, and troubleshooting. Its implementation references point to PowerContext PRs #1752, #1814, and #1850. Recorded host acceptance is distinguished from general support; the guide's commands were checked against the integration documentation rather than rerun during publication. No personal contact information or legal name is included.
 
 The September 22 Jev article is a first-person project note with inline links to TypeSafe's launch/docs and the corresponding `dsh-jev-plugin` source snapshot. It has a complete Chinese/English pair and does not use the PR-based article badge.
+
+The October 15 encrypted-navigation article adapts the supplied technical guide around the K2 recovered / original trial1 candidate. Numerical results are attributed to that candidate's recorded local FHE simulation. The article distinguishes simulation, ciphertext correctness, navigation quality, and production-service/security claims; it does not publish local report paths or invent a public source repository.
 
 ## Update contributions and projects
 
