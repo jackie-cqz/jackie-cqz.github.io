@@ -1,111 +1,147 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
-  <meta name="description" content="Research and engineering by jackie-cqz: AI systems, autonomous agents, robotics, and privacy-preserving computing.">
-  <meta property="og:title" content="jackie-cqz · Intelligence beyond the prompt">
-  <meta property="og:description" content="AI systems, autonomous agents, robotics, and privacy-preserving computing.">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://jackie-cqz.github.io/">
-  <meta name="theme-color" content="#f6f5f0">
-  <title>jackie-cqz · AI Systems &amp; Agents</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23e75b30'/%3E%3Cpath d='M18 22 8 32l10 10m28-20 10 10-10 10M37 17 27 47' fill='none' stroke='%23fff' stroke-width='5'/%3E%3C/svg%3E">
-  <script>try { const t = localStorage.getItem('portfolio-theme'); if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t; } catch {}</script>
-  <link rel="stylesheet" href="styles.css">
-  <script src="script.js" defer></script>
-</head>
-<body>
-  <a class="skip-link" href="#main">Skip to content</a>
-  <header class="header">
-    <a class="brand" href="#home" aria-label="jackie-cqz home"><span class="brand-mark" aria-hidden="true">j<span>.</span></span><span>jackie-cqz<span class="brand-caption">RESEARCH &amp; ENGINEERING</span></span></a>
-    <nav aria-label="Main navigation">
-      <a href="#contributions">Open source</a><a href="#work">Projects</a><a href="#research">Research</a><a href="#about">About</a>
-    </nav>
-    <div class="header-actions">
-      <button id="theme" class="utility theme-button" type="button" aria-label="Switch to dark mode" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20.5 14A8.5 8.5 0 0 1 10 3.5 8.5 8.5 0 1 0 20.5 14Z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
-      <a class="header-github" href="https://github.com/jackie-cqz" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
-    </div>
-  </header>
-  <main id="main">
-    <section id="home" class="hero shell" aria-labelledby="hero-title">
-      <div class="hero-copy">
-        <p class="eyebrow"><span class="small-cross" aria-hidden="true">✳</span> AI SYSTEMS / AUTONOMOUS AGENTS</p>
-        <h1 id="hero-title">Intelligence,<br>beyond the<br><em>prompt.</em></h1>
-        <p class="hero-description">Building AI systems that connect reasoning to action.<br>Exploring autonomous agents, robotics, and privacy-preserving computing.</p>
-        <div class="hero-buttons"><a class="button primary" href="#contributions"><span>Explore my work</span><span aria-hidden="true">↘</span></a><a class="text-link" href="https://github.com/jackie-cqz" target="_blank" rel="noopener noreferrer"><span>Find me on GitHub</span><span aria-hidden="true">↗</span></a></div>
-        <div class="affiliation"><span>Student at Beihang University</span><span class="separator">/</span><span>Interning at Z.ai</span></div>
-      </div>
-      <div class="system-figure">
-        <div class="figure-top mono"><span><span class="status-dot"></span> SYSTEM THINKING</span><span>FIG. 01</span></div>
-        <svg class="system-map" viewBox="0 0 500 430" role="img" aria-labelledby="map-title map-description">
-          <title id="map-title">Agent system concept map</title><desc id="map-description">Memory, planning, tools, perception, and privacy connect to an agent runtime. A feedback loop links action to learning.</desc>
-          <defs><pattern id="dots" x="0" y="0" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" class="map-dot"/></pattern></defs>
-          <rect width="500" height="430" fill="url(#dots)"/>
-          <circle class="orbit" cx="250" cy="213" r="143"/><circle class="orbit inner" cx="250" cy="213" r="90"/>
-          <g class="connections" fill="none"><path d="M250 90V160M114 179l65 21M386 179l-65 21M157 336l53-70M343 336l-53-70"/><path class="feedback-path" d="M110 288C44 150 162 32 299 57C445 81 471 249 392 336"/></g>
-          <g class="signal"><circle cx="250" cy="124" r="4"/><circle cx="146" cy="189" r="4"/><circle cx="354" cy="189" r="4"/></g>
-          <g class="map-node"><rect x="187" y="49" width="126" height="43" rx="5"/><text x="250" y="75">MEMORY</text><rect x="33" y="153" width="122" height="49" rx="5"/><text x="94" y="182">PERCEPTION</text><rect x="345" y="153" width="122" height="49" rx="5"/><text x="406" y="182">PLANNING</text><rect x="91" y="330" width="125" height="43" rx="5"/><text x="153" y="356">PRIVACY</text><rect x="284" y="330" width="125" height="43" rx="5"/><text x="346" y="356">TOOLS</text></g>
-          <g class="core-node"><rect x="177" y="163" width="146" height="99" rx="9"/><text class="core-small" x="250" y="189">THE CONNECTIVE LAYER</text><text class="core-title" x="250" y="220">Agent</text><text class="core-subtitle" x="250" y="244">runtime</text></g>
-          <text class="map-annotation" x="250" y="410">OBSERVE → REASON → ACT → LEARN</text>
-          <path class="orbit-arrow" d="m389 321 3 15 15-5" fill="none"/>
-        </svg>
-        <div class="figure-bottom"><span class="mono">CONCEPT MAP · NOT A LIVE RUNTIME</span><span class="figure-caption">Intelligence is connected.</span></div>
-      </div>
-    </section>
-    <div class="discipline-band"><div class="shell discipline-items"><span>LLM AGENTS</span><span class="band-star">✳</span><span>VISION–LANGUAGE</span><span class="band-star">✳</span><span>ROBOTICS</span><span class="band-star">✳</span><span>PRIVATE AI</span></div></div>
-    <section id="contributions" class="shell section contributions-section" aria-labelledby="contributions-title">
-      <div class="section-heading"><div><p class="eyebrow">01 / OPEN-SOURCE CONTRIBUTIONS</p><h2 id="contributions-title">Building with the community.</h2></div><p class="section-aside">Agent memory. Developer tools.</p></div>
-      <div class="contribution-grid">
-        <article class="contribution-card">
-          <div class="project-label mono"><span>OCEANBASE / POWERCONTEXT</span><span>Contributor</span></div>
-          <h3><a href="https://github.com/oceanbase/powercontext" target="_blank" rel="noopener noreferrer">PowerContext<span aria-hidden="true">↗</span></a></h3>
-          <p class="contribution-tagline">Context that stays with the work.</p>
-          <p class="contribution-description">A context and memory system for work that humans and agents hand off across sessions. It preserves decisions, constraints, progress, and evidence through Memory and Handoff, while Experience and Skills capture reusable approaches. Agents can access that context through the Python SDK, HTTP API, or MCP.</p>
-          <div class="contribution-detail">
-            <h4>My contribution <span>— ZCode integration</span></h4>
-            <ul>
-              <li><strong>CLI &amp; Windows desktop.</strong> Added a ZCode plugin that captures prompts as Sources, connects PowerContext MCP tools, and supports project-context workflows.</li>
-              <li><strong>Setup &amp; diagnostics.</strong> Added <code>setup zcode</code> and <code>doctor zcode</code>, preserving existing settings and sharing one Server URL across Hook and MCP.</li>
-              <li><strong>Memory &amp; Handoff validation.</strong> Covered prompt capture, memory generation, fresh-session recall, and nullable Handoff fields with focused tests and integration guides.</li>
-            </ul>
-          </div>
-          <div class="tags"><span>Python</span><span>JavaScript</span><span>MCP</span><span>Agent Memory</span></div>
-          <div class="contribution-evidence"><a href="https://github.com/oceanbase/powercontext/pull/1752" target="_blank" rel="noopener noreferrer"><span class="pr-number mono">#1752</span><span>ZCode CLI &amp; desktop integration</span><span class="merged-badge mono">Merged</span><span aria-hidden="true">↗</span></a></div>
-        </article>
-        <article class="contribution-card">
-          <div class="project-label mono"><span>ESENGINE / DEEPSEEK-REASONIX</span><span>Contributor</span></div>
-          <h3><a href="https://github.com/esengine/DeepSeek-Reasonix" target="_blank" rel="noopener noreferrer">DeepSeek-Reasonix<span aria-hidden="true">↗</span></a></h3>
-          <p class="contribution-tagline">A coding agent for long-running work.</p>
-          <p class="contribution-description">A local coding-agent engine with terminal, desktop, browser, and editor entry points. Configurable model providers, tools, and plugins support different workflows; permission checks, workspace sandboxing, and checkpoints help keep autonomous coding sessions inspectable and recoverable.</p>
-          <div class="contribution-detail">
-            <h4>My contributions <span>— desktop &amp; CLI</span></h4>
-            <ul>
-              <li><strong>Configurable terminal themes.</strong> Added persistent Follow app, Light, and Dark preferences, terminal palettes, Appearance controls, and live updates for existing xterm sessions.</li>
-              <li><strong>Correct model grouping.</strong> Fixed Desktop and CLI model pickers so base providers stay out of the plugin group while real plugin models remain discoverable.</li>
-              <li><strong>Regression coverage.</strong> Added terminal-theme, configuration, and model-catalog tests covering preference changes and the provider/plugin boundary.</li>
-            </ul>
-          </div>
-          <div class="tags"><span>Go</span><span>React</span><span>xterm.js</span><span>Developer Tools</span></div>
-          <div class="contribution-evidence"><a href="https://github.com/esengine/DeepSeek-Reasonix/pull/7210" target="_blank" rel="noopener noreferrer"><span class="pr-number mono">#7210</span><span>Configurable terminal themes</span><span class="merged-badge mono">Merged</span><span aria-hidden="true">↗</span></a><a href="https://github.com/esengine/DeepSeek-Reasonix/pull/8097" target="_blank" rel="noopener noreferrer"><span class="pr-number mono">#8097</span><span>Plugin model-group fix</span><span class="merged-badge mono">Merged</span><span aria-hidden="true">↗</span></a></div>
-        </article>
-      </div>
-    </section>
-    <section id="work" class="shell section personal-projects" aria-labelledby="work-title">
-      <div class="section-heading"><div><p class="eyebrow">02 / PERSONAL PROJECTS</p><h2 id="work-title">A few things I've built.</h2></div><a class="text-link" href="https://github.com/jackie-cqz?tab=repositories" target="_blank" rel="noopener noreferrer"><span>All repositories</span><span aria-hidden="true">↗</span></a></div>
-      <div class="project-grid">
-        <article class="project-card"><div class="project-label mono"><span>01 — AGENT INFRASTRUCTURE</span><svg class="card-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 5v7m0 8v7M5 16h7m8 0h7M8 8l5 5m6 6 5 5M8 24l5-5m6-6 5-5"/><circle cx="16" cy="16" r="5"/></svg></div><h3>AgentMeld</h3><p>A local-first multi-agent workspace for task orchestration, context engineering, and inspectable execution.</p><div class="tags"><span>TypeScript</span><span>Next.js</span><span>SQLite</span></div><div class="project-card-footer"><span class="mono">Multi-agent systems</span><a class="project-link" href="https://github.com/jackie-cqz/AgentMeld" target="_blank" rel="noopener noreferrer"><span>Source code</span><span aria-hidden="true">↗</span><span class="sr-only"> AgentMeld</span></a></div></article>
-        <article class="project-card"><div class="project-label mono"><span>02 — AGENT TOOLING</span><svg class="card-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 9h8V5h6v4h8v6h-4v6h4v6H5v-6h4v-6H5Z"/></svg></div><h3>DSH × TypeSafe Jev</h3><p>Typed decision tools for DeepSeek Harness, with configurable guardrails and Web UI result cards.</p><div class="tags"><span>TypeScript</span><span>Typed Decisions</span><span>Plugin</span></div><div class="project-card-footer"><span class="mono">dsh-jev-plugin</span><a class="project-link" href="https://github.com/jackie-cqz/dsh-jev-plugin" target="_blank" rel="noopener noreferrer"><span>Source code</span><span aria-hidden="true">↗</span><span class="sr-only"> DSH TypeSafe Jev</span></a></div></article>
-      </div>
-    </section>
-    <section id="research" class="research-section" aria-labelledby="research-title"><div class="shell section">
-      <div class="section-heading"><div><p class="eyebrow">03 / CURRENT QUESTIONS</p><h2 id="research-title">Questions I keep coming back to.</h2></div><p class="section-aside">Beyond a single response.</p></div>
-      <div class="research-grid"><article><span class="research-number mono">[ 01 ]</span><div class="research-symbol memory-symbol" aria-hidden="true"><i></i><i></i><i></i></div><h3>Memory &amp; context</h3><p class="mono research-english">MEMORY &amp; CONTEXT</p><p>How can agents retain experience? Exploring memory architectures for persistent learning and contextual reasoning.</p></article><article><span class="research-number mono">[ 02 ]</span><div class="research-symbol collaboration-symbol" aria-hidden="true"><i></i><i></i><i></i></div><h3>Agent collaboration</h3><p class="mono research-english">MULTI-AGENT SYSTEMS</p><p>How can agents work together on complex tasks? Exploring collaboration, orchestration, and scalable agent networks.</p></article><article><span class="research-number mono">[ 03 ]</span><div class="research-symbol evolution-symbol" aria-hidden="true">↗</div><h3>Evolution &amp; adaptation</h3><p class="mono research-english">EVOLUTIONARY AGENTS</p><p>Can agents improve how they work through feedback? Exploring frameworks for self-improvement and autonomous adaptation.</p></article></div>
-    </div></section>
-    <section id="about" class="shell section about-section" aria-labelledby="about-title"><div class="about-heading"><p class="eyebrow">04 / A LITTLE CONTEXT</p><h2 id="about-title">From models.<br>To the real world.</h2><span class="about-decoration" aria-hidden="true">↳</span></div><div class="about-copy"><p class="about-lead">I'm jackie-cqz, a student at Beihang University, currently interning at Z.ai. I work on AI systems, autonomous agents, and privacy-preserving machine learning.</p><p>I've worked on planning and tool calling for LLM agents, VLM-powered robotic manipulation, reinforcement learning for robot control, and fully homomorphic encryption for private AI inference. I'm interested in making models part of reliable, understandable systems.</p><div class="experience-list"><div><span class="mono">AGENTS</span><span>Planning · Tool calling · Collaboration</span></div><div><span class="mono">ROBOTICS</span><span>Vision-language models · RL control</span></div><div><span class="mono">PRIVATE AI</span><span>Homomorphic encryption · Private inference</span></div></div><div class="stack"><span class="mono stack-label">TOOLS I BUILD WITH</span><div><span>Python</span><span>TypeScript</span><span>C</span><span>C++</span></div></div></div></section>
-    <section class="contact-section"><div class="shell contact-inner"><div><p class="eyebrow">KEEP THE CONVERSATION GOING</p><h2>Good systems start with a conversation.</h2><p>More code, experiments, and open-source explorations on GitHub.</p></div><a class="button primary" href="https://github.com/jackie-cqz" target="_blank" rel="noopener noreferrer">GitHub / jackie-cqz <span aria-hidden="true">↗</span></a></div></section>
-  </main>
-  <footer class="shell footer"><a href="#home" class="footer-brand">jackie-cqz<span>.</span></a><span class="mono">AI SYSTEMS. HUMAN CURIOSITY.</span><a href="#home" class="text-link"><span>Back to top</span><span aria-hidden="true">↑</span></a></footer>
-</body>
-</html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="theme-color" content="#f8f7f3"><title>Field Notes · jackie-cqz</title><meta name="description" content="An engineering notebook on AI agents, memory, and developer tools by jackie-cqz."><meta property="og:title" content="Field Notes · jackie-cqz"><meta property="og:description" content="An engineering notebook on AI agents, memory, and developer tools by jackie-cqz."><meta property="og:type" content="website"><meta property="og:url" content="https://jackie-cqz.github.io/"><link rel="canonical" href="https://jackie-cqz.github.io/"><link rel="alternate" type="application/rss+xml" title="jackie-cqz — Field Notes" href="feed.xml"><link rel="icon" href="favicon.svg"><script>try{const t=localStorage.getItem('portfolio-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;}catch{}</script><link rel="stylesheet" href="styles.css"><script src="script.js" defer></script></head>
+<body><a class="skip-link" href="#main">Skip to content</a>
+  <header class="header shell"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">j<span>.</span></span><span>jackie-cqz<span class="brand-subtitle">FIELD NOTES ON SOFTWARE &amp; AI</span></span></a><nav aria-label="Main navigation"><a href="index.html" aria-current="page">Writing</a><a href="archive.html">Archive</a><a href="about.html">About</a></nav><div class="header-actions"><a class="rss-link" href="feed.xml">RSS <span aria-hidden="true">↗</span></a><button id="theme" type="button" aria-label="Switch to dark mode" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14A8.5 8.5 0 0 1 10 3.5 8.5 8.5 0 1 0 20.5 14Z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span class="theme-label">Dark</span></button></div></header><main id="main" class="shell"><section class="blog-intro"><p class="eyebrow"><span class="orange-dot"></span> AN ENGINEERING NOTEBOOK</p><h1>Thinking in systems<span class="accent">.</span></h1><div class="intro-bottom"><p>Notes on AI agents, memory, and the craft of building software.<br>Small details. Longer threads.</p><span class="edition mono">03 NOTES &amp; COUNTING<br>EST. 2026</span></div></section><div class="index-layout"><section id="notes" class="notes-column" aria-labelledby="notes-title"><div class="section-title"><h2 id="notes-title">The latest notes</h2><span id="result-count" class="mono" role="status" aria-live="polite">03 ENTRIES</span></div><div class="filter-bar js-controls" hidden><div class="topic-filters" role="group" aria-label="Filter notes by topic"><button type="button" data-topic="all" aria-pressed="true">All notes</button><button type="button" data-topic="Agent memory" aria-pressed="false">Agent memory</button><button type="button" data-topic="Developer tools" aria-pressed="false">Developer tools</button></div><label class="search-box"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><span class="sr-only">Search notes</span><input id="search" type="search" placeholder="Search notes…" autocomplete="off"></label></div><div class="note-list"><article class="note-item" data-topic-name="Agent memory" data-search="an agent&#39;s memory should outlive its session a closer look at prompt capture, durable context, and fresh-session recall through the powercontext integration for zcode. agent memory 
+a useful test for an agent memory integration is simple: close the conversation, open another one, and ask the agent to continue. the interesting question is whether the new session can recover the right context, with a connection to where that context came from.
+
+this note examines the zcode integration introduced in powercontext pr #1752. the implementation and validation details below come from that merged change. the architectural observations are a reading of that work, rather than a claim about every agent framework.
+
+## capture is only the first step
+
+the integration uses a `userpromptsubmit` hook to capture project prompts as powercontext sources. a source records the material that later memory can refer to. capturing a prompt does not, by itself, demonstrate that an agent can remember it in a future conversation.
+
+the useful end-to-end chain is longer:
+
+```text
+project prompt
+    -&gt; captured source
+    -&gt; generated memory
+    -&gt; a new session in the same scope
+    -&gt; relevant context recalled
+```
+
+each transition deserves its own check. a working hook can coexist with a disconnected memory service. a generated memory can exist in a different scope from the one the next session uses. a recall result without its source leaves less evidence for understanding why it was returned.
+
+## one integration, two access paths
+
+zcode needs both automatic capture and explicit access to powercontext operations. the change combines a prompt hook, an mcp declaration, and a project-context skill in one plugin. setup keeps the hook and mcp connection on the same server url.
+
+that shared endpoint reduces a common configuration problem: two parts of an apparently single integration talking to different services. it also makes installation easier to inspect. the added `setup zcode` and `doctor zcode` commands address installation and diagnostics while preserving unrelated user settings.
+
+the general lesson is that installation behavior belongs to the integration&#39;s design. correct runtime code is harder to trust when setup silently replaces a user&#39;s existing configuration.
+
+## treat a handoff as structured state
+
+the pr also preserves nullable handoff carrier fields in the mcp input schema. that allows an initially prepared handoff to be continued and committed without rewriting its representation.
+
+this is a small schema detail with a larger consequence. if an intermediate tool silently drops fields or changes which values are accepted, the next step receives a different state from the one the previous step produced. a handoff should retain its contract across tool boundaries, including fields whose value is explicitly null.
+
+## verify the journey, not just the plugin
+
+the pr records validation for the open-source zcode cli and the official windows desktop edition. its checks include capture, memory generation, fresh-session recall, and mcp memory and handoff operations. it also records a remote https connection through an ssh port forward with a trusted private ca and bearer authentication.
+
+those observations have limits. the integration was introduced as an experimental community integration; direct https ingress and other official desktop versions were not validated in that change. a successful test through one connection path should not become a claim that all deployment paths work.
+
+for an agent memory system, the strongest evidence follows the same piece of work across the boundary that memory is meant to bridge: from one conversation to the next.
+
+## source
+
+- [merged zcode integration and its validation record](https://github.com/oceanbase/powercontext/pull/1752)
+- [powercontext project](https://github.com/oceanbase/powercontext)
+"><div class="featured-note"><div class="featured-copy"><p class="eyebrow">FEATURED NOTE <span aria-hidden="true">↗</span></p><div class="note-meta"><span class="topic">Agent memory</span><span class="meta-separator">/</span><span>3 min read</span></div><h3><a href="posts/memory-across-sessions/">An agent&#39;s memory should outlive its session</a></h3><p>A closer look at prompt capture, durable context, and fresh-session recall through the PowerContext integration for ZCode.</p><a class="read-link" href="posts/memory-across-sessions/">Read the note <span aria-hidden="true">↗</span></a><time class="featured-date mono" datetime="2026-10-17">17 Oct 2026</time></div><div class="memory-illustration" aria-hidden="true"><span class="diagram-label mono">CONTEXT / ACROSS SESSIONS</span><div class="session-box"><span class="mono">SESSION A</span><span class="session-lines"><i></i><i></i><i></i></span></div><div class="diagram-flow"><span>↓</span><div class="memory-box"><span class="memory-glyph">≋</span><span>Memory</span><small class="mono">PERSIST · RETRIEVE</small></div><span>↓</span></div><div class="session-box second"><span class="mono">SESSION B</span><span class="session-lines"><i></i><i></i><i></i></span></div><span class="diagram-bottom mono">A NEW CONVERSATION.<br>A CONTINUING THREAD.</span></div></div></article><article class="note-item" data-topic-name="Developer tools" data-search="a model picker is also a boundary why a provider catalog needs a clear distinction between base configuration and plugin-owned models, in both desktop and cli interfaces. developer tools 
+a model picker looks like presentation code: collect available models, group them, and render a list. but the grouping can express something important about the system. a model supplied by a plugin and a model supplied by base configuration have different origins, even when they appear in the same combined catalog.
+
+this note follows the fix in deepseek-reasonix pr #8097. that change keeps ordinary providers out of a synthetic plugin group without hiding real plugin models.
+
+## the catalog and the presentation are different
+
+the bug involved unnamespaced, configuration-backed provider descriptors appearing in a `plugin` group. the combined catalog was useful for discovery, but membership in that catalog was insufficient to establish plugin ownership.
+
+a ui that treats every discovered entry as a plugin entry loses that distinction. the result is confusing even when model execution still works: the interface describes a provider as belonging to an extension when it does not.
+
+the fix retains real references in the `plugin/&lt;owner&gt;/...` namespace and filters out base descriptors from the plugin group. the relevant question becomes where an entry belongs, rather than whether the entry exists anywhere in the catalog.
+
+## apply the rule to every consumer
+
+the change covers both the desktop model picker and the cli `/model` picker. this matters because a boundary implemented in only one interface is easy to mistake for a rendering preference.
+
+```text
+merged provider catalog
+    |-- base descriptors --&gt; base-provider presentation
+    `-- plugin references --&gt; plugin presentation
+
+consumers: desktop and cli
+```
+
+the diagram is a conceptual explanation of the separation, not the implementation&#39;s literal data structure. the same ownership rule should remain true wherever the combined catalog is presented.
+
+## test exclusion and retention together
+
+a filter test that checks only removal can reward an implementation that removes everything. the important regression cases work in pairs:
+
+- base-provider descriptors do not appear in the plugin group.
+- real plugin references remain discoverable.
+- configuration-backed models remain usable without being duplicated by the grouping logic.
+
+pr #8097 includes focused cli and desktop model-catalog coverage. its verification record also includes checks that plugin model selections reach the execution path. the boundary is therefore checked against both presentation and continued use.
+
+## keep the scope of the fix clear
+
+the pr describes the change as catalog filtering. it does not change provider requests, system prompts, tool schemas, or cache prefixes. keeping that scope explicit makes it easier to review a small fix without attributing unrelated behavior to it.
+
+the wider engineering observation is that identity should survive aggregation. combining entries for discovery does not erase the distinctions that downstream consumers need.
+
+## source
+
+- [merged provider-grouping fix and regression checks](https://github.com/esengine/deepseek-reasonix/pull/8097)
+- [deepseek-reasonix project](https://github.com/esengine/deepseek-reasonix)
+"><div class="note-row"><span class="note-number mono">02</span><div><div class="note-meta"><span class="topic">Developer tools</span><span class="meta-separator">/</span><time datetime="2026-10-17">17 Oct 2026</time><span class="meta-separator">/</span><span>3 min read</span></div><h3><a href="posts/provider-identity/">A model picker is also a boundary</a></h3><p>Why a provider catalog needs a clear distinction between base configuration and plugin-owned models, in both desktop and CLI interfaces.</p><a class="read-link" href="posts/provider-identity/">Read note <span aria-hidden="true">↗</span><span class="sr-only">: A model picker is also a boundary</span></a></div></div></article><article class="note-item" data-topic-name="Developer tools" data-search="a terminal theme is a state problem follow app, light, and dark sound like three colors. in a running terminal, they are three policies for resolving and updating state. developer tools 
+an embedded terminal does not necessarily share the rendering lifecycle of the application around it. updating the surrounding ui&#39;s colors may leave an already-open terminal using its old palette.
+
+deepseek-reasonix pr #7210 addresses that gap with a persisted terminal theme preference, terminal-specific palettes, appearance controls, and live updates to existing xterm sessions. it is a useful example of a visual feature whose main complexity is state propagation.
+
+## separate preference from resolved appearance
+
+the terminal preference has three modes: follow app, light, and dark. follow app is a policy, not a third palette. it means the terminal derives its appearance from the application&#39;s resolved theme.
+
+the following pseudocode illustrates that distinction. it is explanatory code, not an excerpt from the pr:
+
+```text
+if terminalpreference is &quot;follow-app&quot;:
+    terminalappearance = resolvedapplicationtheme
+else:
+    terminalappearance = terminalpreference
+```
+
+persisting the preference instead of only the resulting color keeps the user&#39;s intent intact. if the app changes from light to dark later, a terminal in follow app mode should continue following it. a terminal explicitly set to light should stay light.
+
+## update sessions that already exist
+
+there are two moments to handle: creating a terminal and changing its appearance while it is running. a correct initial palette addresses only the first.
+
+the pr updates existing xterm sessions when the terminal preference, application theme, or system theme changes. the engineering requirement is to resolve the current policy and apply the resulting palette to the existing instance, rather than assuming that the surrounding ui update will recreate it.
+
+this distinction applies beyond terminals. editors, charts, and other embedded renderers can keep their own state outside the normal component styling path.
+
+## a compact regression matrix
+
+the feature crosses several independent dimensions. a useful set of checks asks:
+
+- does an explicit light or dark choice survive a settings reload?
+- does follow app respond when the app&#39;s resolved appearance changes?
+- does an already-running terminal receive the new palette?
+- are explicit terminal preferences preserved when the app changes?
+
+these questions are a general testing model for this kind of feature. the pr&#39;s recorded checks include configuration tests, focused desktop settings tests, terminal-theme regression tests, type checking, and a frontend build. it also records manual switching between follow app, light, and dark on windows 11.
+
+## keep appearance out of model behavior
+
+the change is limited to desktop configuration and terminal rendering. it does not modify provider-visible prompts, memory prefixes, output styles, or skill indexes.
+
+that boundary is helpful in an ai application: a ui preference should be evaluated as a ui preference. giving it a clear persistence and update path makes that separation easier to maintain.
+
+## source
+
+- [merged terminal-theme feature and validation record](https://github.com/esengine/deepseek-reasonix/pull/7210)
+- [deepseek-reasonix project](https://github.com/esengine/deepseek-reasonix)
+"><div class="note-row"><span class="note-number mono">03</span><div><div class="note-meta"><span class="topic">Developer tools</span><span class="meta-separator">/</span><time datetime="2026-10-17">17 Oct 2026</time><span class="meta-separator">/</span><span>3 min read</span></div><h3><a href="posts/terminal-theme-state/">A terminal theme is a state problem</a></h3><p>Follow app, light, and dark sound like three colors. In a running terminal, they are three policies for resolving and updating state.</p><a class="read-link" href="posts/terminal-theme-state/">Read note <span aria-hidden="true">↗</span><span class="sr-only">: A terminal theme is a state problem</span></a></div></div></article></div><p id="empty-state" class="empty-state" hidden>No notes match this search. Try another topic or a shorter phrase.</p><div class="archive-cta"><span class="mono">EVERY NOTE, IN ONE PLACE.</span><a class="read-link" href="archive.html">Browse the archive ↗</a></div></section><aside class="notebook-sidebar" aria-label="About the notebook"><section class="sidebar-intro"><p class="eyebrow"><span class="orange-dot"></span> THE NOTEBOOK</p><h2>Code. Context.<br>Things learned.</h2><p>I'm jackie-cqz. This is where I write about agent memory, developer tools, and the details that make AI systems work.</p><a class="read-link" href="about.html">A little more about me ↗</a></section><section class="sidebar-section"><h2 class="eyebrow">EXPLORE BY TOPIC</h2><a class="topic-row" href="index.html?topic=Agent%20memory#notes"><span>Agent memory</span><span class="mono">01</span></a><a class="topic-row" href="index.html?topic=Developer%20tools#notes"><span>Developer tools</span><span class="mono">02</span></a></section><section class="sidebar-section"><h2 class="eyebrow">IN THE WORKSHOP</h2><a class="workshop-link" href="https://github.com/jackie-cqz/AgentMeld" target="_blank" rel="noopener noreferrer"><span>AgentMeld <span aria-hidden="true">↗</span></span><small>Inspectable multi-agent work.</small></a><a class="workshop-link" href="https://github.com/jackie-cqz/dsh-jev-plugin" target="_blank" rel="noopener noreferrer"><span>DSH × TypeSafe Jev <span aria-hidden="true">↗</span></span><small>Typed decisions for agents.</small></a></section><section class="sidebar-section rss-note"><span class="rss-glyph" aria-hidden="true">◔</span><h2>Keep up, quietly.</h2><p>A feed for your reader. No inbox required.</p><a class="read-link" href="feed.xml">Subscribe via RSS ↗</a></section></aside></div></main><footer class="footer shell"><span class="footer-signature">jackie-cqz<span>.</span> <span class="footer-caption">A notebook, always in progress.</span></span><div><a href="feed.xml">RSS feed</a><a href="https://github.com/jackie-cqz" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="#main">Back to top ↑</a></div></footer></body></html>
