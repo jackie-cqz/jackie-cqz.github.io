@@ -29,6 +29,8 @@ function inline(value) {
 }
 function markdown(body,t,sharedIds) {
   const lines=body.trim().split(/\r?\n/),html=[],toc=[],headingIds=[],ids=new Set();
+  const cells=line=>line.trim().replace(/^\|/,'').replace(/\|$/,'').split('|').map(cell=>cell.trim());
+  const tableAt=index=>lines[index]?.trim().startsWith('|')&&/^\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)+\|?$/.test(lines[index+1]?.trim()||'');
   for(let i=0;i<lines.length;) {
     if(!lines[i].trim()){i++;continue;}
     if(lines[i].startsWith('```')) {
@@ -36,6 +38,15 @@ function markdown(body,t,sharedIds) {
       while(i<lines.length&&!lines[i].startsWith('```'))code.push(lines[i++]);
       if(i===lines.length)throw new Error('Unclosed code block');i++;
       html.push(`<figure class="code-block"><figcaption><span>${escape(language)}</span><button class="copy-code" type="button" hidden>${t.copy}</button></figcaption><pre><code>${escape(code.join('\n'))}</code></pre></figure>`);
+    } else if(tableAt(i)) {
+      const headers=cells(lines[i]),rows=[];i+=2;
+      while(i<lines.length&&lines[i].trim().startsWith('|')) {
+        const row=cells(lines[i++]);if(row.length!==headers.length)throw new Error('Inconsistent table columns');rows.push(row);
+      }
+      html.push(`<div class="table-scroll" role="region" aria-label="${t.tableAria}" tabindex="0"><table><thead><tr>${headers.map(cell=>`<th scope="col">${inline(cell)}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map(cell=>`<td>${inline(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);
+    } else if(/^> ?/.test(lines[i])) {
+      const quote=[];while(i<lines.length&&/^> ?/.test(lines[i]))quote.push(lines[i++].replace(/^> ?/,''));
+      html.push(`<blockquote><p>${inline(quote.join(' '))}</p></blockquote>`);
     } else if(/^#{2,3} /.test(lines[i])) {
       const [,marks,title]=lines[i++].match(/^(#{2,3}) (.+)$/);
       const base=sharedIds?.[headingIds.length]||title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||`section-${headingIds.length+1}`;
@@ -46,7 +57,7 @@ function markdown(body,t,sharedIds) {
       const items=[];while(i<lines.length&&lines[i].startsWith('- '))items.push(`<li>${inline(lines[i++].slice(2))}</li>`);
       html.push(`<ul>${items.join('')}</ul>`);
     } else {
-      const paragraph=[];while(i<lines.length&&lines[i].trim()&&!/^(#{2,3} |```|- )/.test(lines[i]))paragraph.push(lines[i++]);
+      const paragraph=[];while(i<lines.length&&lines[i].trim()&&!/^(#{2,3} |```|- |> ?)/.test(lines[i])&&!tableAt(i))paragraph.push(lines[i++]);
       html.push(`<p>${inline(paragraph.join(' '))}</p>`);
     }
   }
@@ -62,12 +73,16 @@ function loadPost(file) {
   if(!/^\d{4}-\d{2}-\d{2}$/.test(meta.date)||Number.isNaN(Date.parse(meta.date)))throw new Error('Invalid date');
   if(meta.source&&(typeof meta.source!=='string'||!meta.source.startsWith('https://')||typeof meta.sourceLabel!=='string'||!meta.sourceLabel))throw new Error('Source needs an HTTPS URL and sourceLabel');
   if(meta.sourceLabel&&!meta.source)throw new Error('sourceLabel needs a source URL');
-  return {...meta,body};
+  if(meta.sources&&meta.source)throw new Error('Use sources or source, not both');
+  const sources=meta.sources??(meta.source?[{url:meta.source,label:meta.sourceLabel}]:[]);
+  if(!Array.isArray(sources)||sources.some(s=>!s||typeof s.url!=='string'||!s.url.startsWith('https://')||typeof s.label!=='string'||!s.label))throw new Error('Invalid implementation references');
+  return {...meta,body,sources};
 }
 const sourceDir=path.join(root,'content/posts');
 const pairs=fs.readdirSync(sourceDir).filter(f=>f.endsWith('.md')).sort().map(file=>{
   const en=loadPost(path.join(sourceDir,file)),zh=loadPost(path.join(sourceDir,'zh',file));
   for(const field of ['slug','date','source'])if(en[field]!==zh[field])throw new Error(`Translation mismatch (${field}): ${file}`);
+  if(JSON.stringify(en.sources.map(s=>s.url))!==JSON.stringify(zh.sources.map(s=>s.url)))throw new Error(`Translation mismatch (sources): ${file}`);
   const enRender=markdown(en.body,messages.en),zhRender=markdown(zh.body,messages.zh,enRender.headingIds);
   const search=[en.title,en.summary,en.topic,en.body,zh.title,zh.summary,zh.topic,zh.body].join(' ').toLowerCase();
   const zhCharacters=(zh.body.match(/\p{Script=Han}/gu)||[]).length;
@@ -117,9 +132,9 @@ for(const locale of ['en','zh']) {
   output('about.html',page({title:t.about,description:t.aboutDescription,body:about,current:'about',pagePath:'about.html'}));
   for(const post of posts) {
     const related=posts.filter(p=>p.slug!==post.slug).slice(0,2);
-    const sourceBadge=post.source?`<span class="source-label">${t.sourceNote}</span>`:'';
-    const sourceEnd=post.source?`<p>${t.implementation} ${external(post.source,escape(post.sourceLabel))}. ${t.sourceScope}</p>`:'';
-    const sourceAside=post.source?`<a class="source-reference" href="${escape(post.source)}" target="_blank" rel="noopener noreferrer"><span class="eyebrow">${t.followCode}</span>${escape(post.sourceLabel)} ↗</a>`:'';
+    const sourceBadge=post.sources.length?`<span class="source-label">${t.sourceNote}</span>`:'';
+    const sourceEnd=post.sources.length?`<div class="implementation-references"><p>${t.implementation}</p><ul class="implementation-links">${post.sources.map(source=>`<li>${external(source.url,escape(source.label))}</li>`).join('')}</ul></div>`:'';
+    const sourceAside=post.sources.map((source,index)=>`<a class="source-reference" href="${escape(source.url)}" target="_blank" rel="noopener noreferrer">${index===0?`<span class="eyebrow">${t.followCode}</span>`:''}${escape(source.label)} ↗</a>`).join('');
     const article=`<div class="article-top"><a class="back-link" href="${link('')}#notes">← ${t.allNotes}</a><span class="mono">${t.engineeringNote}</span></div><header class="article-header"><div class="note-meta">${metaLine(post)}</div><h1>${escape(post.title)}</h1><p class="article-deck">${escape(post.summary)}</p><div class="article-byline"><span>${t.written} <a href="${link('about.html')}">jackie-cqz</a></span>${sourceBadge}</div></header><div class="reading-layout"><article class="prose article-body">${post.html}<div class="article-end"><span class="end-mark" aria-hidden="true">✳</span>${sourceEnd}</div></article><aside class="toc"><nav aria-label="${t.tocAria}"><p class="eyebrow">${t.toc}</p>${post.toc.map(heading=>`<a href="#${heading.id}">${escape(heading.title)}</a>`).join('')}</nav>${sourceAside}</aside></div><section class="related-notes" aria-labelledby="related-title"><div class="section-title"><h2 id="related-title">${t.related}</h2><a class="read-link" href="${link('archive.html')}">${t.allNotes} ↗</a></div><div class="related-grid">${related.map(p=>`<article><span class="topic">${escape(p.topic)}</span><h3><a href="${postHref(p)}">${escape(p.title)}</a></h3><span class="mono">${t.minute(p.minutes)} ↗</span></article>`).join('')}</div></section>`;
     output(`posts/${post.slug}/index.html`,page({title:post.title,description:post.summary,body:article,pagePath:`posts/${post.slug}/`,article:post}));
   }

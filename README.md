@@ -5,12 +5,12 @@ A bilingual technical blog about AI agents, memory, and developer tools. English
 ## Write a note
 
 1. Add an English Markdown file to `content/posts/` and its Chinese translation with the same filename to `content/posts/zh/`.
-2. Start with JSON front matter enclosed by lines containing `---`. Use an existing note as a template. Required fields: `slug`, `title`, `date` (`YYYY-MM-DD`), `topic`, and `summary`. For a source-based note, also supply `source` (a public HTTPS URL) and `sourceLabel`.
-3. Keep `slug`, `date`, source URL, and heading structure identical between translations; translate the title, summary, topic label, and Markdown body. Heading IDs are shared so article anchors survive language switching. Run `node scripts/build.mjs` to regenerate both languages, RSS feeds, sitemap, and 404 pages.
+2. Start with JSON front matter enclosed by lines containing `---`. Use an existing note as a template. Required fields: `slug`, `title`, `date` (`YYYY-MM-DD`), `topic`, and `summary`. For implementation references, supply `sources`, an array of `{ "url": "https://...", "label": "PR #..." }` objects. The older single `source` / `sourceLabel` form is also accepted.
+3. Keep `slug`, `date`, source URLs, and heading structure identical between translations; translate the title, summary, topic label, and Markdown body. Heading IDs are shared so article anchors survive language switching. Run `node scripts/build.mjs` to regenerate both languages, RSS feeds, sitemap, and 404 pages.
 4. Preview the result with `python -m http.server 4174 --bind 127.0.0.1` and open `http://127.0.0.1:4174`.
 5. Commit the Markdown source and generated files together. GitHub Pages serves the root of `main`.
 
-Node.js 20+ is sufficient; there are no package dependencies or remote assets. The small Markdown renderer supports paragraphs, second/third-level headings, unordered lists, fenced code, inline code, bold text, and HTTPS links. Raw HTML is escaped. The initial notes use public GitHub PRs as sources. They are source-based engineering notes, not claims that their original code has been revalidated for publication.
+Node.js 20+ is sufficient; there are no package dependencies or remote assets. The small Markdown renderer supports paragraphs, second/third-level headings, unordered lists, quoted prompts, simple pipe tables, fenced code, inline code, bold text, and HTTPS links. Raw HTML is escaped. Tables scroll within their reading column on narrow screens.
 
 ## Layout and behavior
 
@@ -27,13 +27,15 @@ Search matches both languages' article titles, summaries, topics, and body text 
 
 `/feed.xml` stays English; `/zh/feed.xml` contains Chinese summaries and article URLs. Each language's subscription page and RSS autodiscovery use the matching feed. Canonical URLs and language alternates identify each version for search engines. Theme preferences reuse `portfolio-theme`. There are no analytics, comment accounts, external fonts, or tracking scripts.
 
-The source notes are based on PowerContext #1752 and DeepSeek-Reasonix #8097/#7210. Their publication date is the date the notes were written, separate from the upstream PR merge date. No personal contact information or legal name is included. Historical Git commits and external profile information are unchanged.
+The memory guide combines an engineering narrative with ZCode setup, automatic-memory verification, handoffs, and troubleshooting. Its implementation references point to PowerContext PRs #1752, #1814, and #1850. Recorded host acceptance is distinguished from general support; the guide's commands were checked against the integration documentation rather than rerun during publication. No personal contact information or legal name is included.
 
 The September 22 Jev article is a first-person project note with inline links to TypeSafe's launch/docs and the corresponding `dsh-jev-plugin` source snapshot. It has a complete Chinese/English pair and does not use the PR-based article badge.
 
 ## Update contributions and projects
 
-Search upstream PRs with `repo:oceanbase/powercontext is:pr author:jackie-cqz` and `repo:loopx-project/loopx is:pr author:jackie-cqz`, including every result page. Read each PR's detail to distinguish merged from closed without merging, then update `content/contributions.json`, both translated descriptions, and `checkedAt`. These are dated snapshots, not live counters. Keep open proposals separate from delivered behavior in the descriptions. Historical source-based articles remain in the archive even when the featured contribution projects change.
+Search upstream PRs with `repo:oceanbase/powercontext is:pr author:jackie-cqz` and `repo:loopx-project/loopx is:pr author:jackie-cqz`, including every result page. Read each PR's detail to distinguish merged from closed without merging, then update `content/contributions.json`, both translated descriptions, and `checkedAt`. These are dated snapshots, not live counters. Keep open proposals separate from delivered behavior in the descriptions.
+
+To remove an article, delete its paired Markdown files and the generated English/Chinese `posts/<slug>/index.html`, then rebuild the site. A deployment based on an existing Git tree must include those file deletions, as well as regenerated indexes, related links, feeds, and sitemap.
 
 AgentMeld copy in `scripts/i18n.mjs` follows its current README: a Pi-powered, local-first group-chat workspace for AI coding teams, with consultation, confirmed handoffs, and task coordination as needed. Both the short sidebar copy and the About project card use that description.
 
