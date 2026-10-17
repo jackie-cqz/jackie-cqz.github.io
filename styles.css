@@ -267,7 +267,6 @@ button:focus-visible,a:focus-visible,input:focus-visible {outline:2px solid var(
   .sidebar-intro>p:not(.eyebrow) {max-width:330px;}
   .sidebar-section {padding-top:22px;border-top:1px solid var(--line);}
   .rss-note {padding:22px;border:1px solid var(--line);}
-  .sidebar-intro h2 br {display:none;}
   .footer-caption {display:block;margin:10px 0 0;}
   .page-intro h1 {font-size:42px;}
   .about-project-grid,.related-grid {grid-template-columns:1fr;}
