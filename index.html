@@ -1,543 +1,525 @@
 <!doctype html>
-<html lang="en" data-locale="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="theme-color" content="#f8f7f3"><title>Field Notes · jackie-cqz</title><meta name="description" content="An engineering notebook on agent memory, developer tools, privacy computing, and motion control by jackie-cqz."><meta property="og:title" content="Field Notes · jackie-cqz"><meta property="og:description" content="An engineering notebook on agent memory, developer tools, privacy computing, and motion control by jackie-cqz."><meta property="og:type" content="website"><meta property="og:url" content="https://jackie-cqz.github.io/"><link rel="canonical" href="https://jackie-cqz.github.io/"><link rel="alternate" hreflang="en" href="https://jackie-cqz.github.io/"><link rel="alternate" hreflang="zh-CN" href="https://jackie-cqz.github.io/zh/"><link rel="alternate" hreflang="x-default" href="https://jackie-cqz.github.io/"><link rel="alternate" type="application/rss+xml" title="jackie-cqz — Field Notes" href="/feed.xml"><link rel="icon" href="/favicon.svg"><script>try{const t=localStorage.getItem('portfolio-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;if(document.documentElement.dataset.locale==='en'&&localStorage.getItem('blog-language')==='zh'&&(location.pathname==='/'||location.pathname==='/index.html'))location.replace('/zh/'+location.search+location.hash);}catch{}</script><link rel="stylesheet" href="/styles.css"><script src="/script.js" defer></script></head><body><a class="skip-link" href="#main">Skip to content</a><header class="header shell"><a class="brand" href="/"><span class="brand-mark" aria-hidden="true">j<span>.</span></span><span>jackie-cqz<span class="brand-subtitle">FIELD NOTES ON SOFTWARE &amp; AI</span></span></a><nav aria-label="Main navigation"><a href="/" aria-current="page">Writing</a><a href="/archive.html">Archive</a><a href="/about.html">About</a></nav><div class="header-actions"><a id="language-switch" class="language-switch" href="/zh/" hreflang="zh-CN" lang="zh-CN" data-language="zh" aria-label="Switch to Chinese">中文</a><a class="rss-link" href="/subscribe.html">RSS <span aria-hidden="true">↗</span></a><button id="theme" type="button" aria-label="Switch to dark mode" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14A8.5 8.5 0 0 1 10 3.5 8.5 8.5 0 1 0 20.5 14Z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span class="theme-label">Dark</span></button></div></header><main id="main" class="shell"><section class="blog-intro"><p class="eyebrow"><span class="orange-dot"></span> AN ENGINEERING NOTEBOOK</p><h1>Thinking in systems<span class="accent">.</span></h1><div class="intro-bottom"><p>Notes on agent memory, developer tools, privacy computing, and motion control.<br>Small details. Longer threads.</p><span class="edition mono">06 NOTES & COUNTING<br>EST. 2026</span></div></section><div class="index-layout"><section id="notes" class="notes-column" aria-labelledby="notes-title"><div class="section-title"><h2 id="notes-title">The latest notes</h2><span id="result-count" class="mono" role="status" aria-live="polite">06 ENTRIES</span></div><div class="filter-bar js-controls" hidden><div class="topic-filters" role="group" aria-label="Filter notes by topic"><button type="button" data-topic="all" aria-pressed="true">All notes</button><button type="button" data-topic="Agent memory" aria-pressed="false">Agent memory</button><button type="button" data-topic="Developer tools" aria-pressed="false">Developer tools</button><button type="button" data-topic="Privacy computing" aria-pressed="false">Privacy computing</button><button type="button" data-topic="Motion control" aria-pressed="false">Motion control</button></div><label class="search-box"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><span class="sr-only">Search notes</span><input id="search" type="search" placeholder="Search notes…" autocomplete="off"></label></div><div class="note-list"><article class="note-item" data-topic-name="Agent memory" data-search="an agent&#39;s memory should outlive its session a practical account of connecting zcode to powercontext: windows setup, automatic memory, fresh-session recall, handoffs, and troubleshooting. agent memory 
-a project that runs for several days tends to come with repeated explanations: how the code is organized, which conventions matter, where the previous task stopped, and what to do next. even when the chat history is still there, turning it back into useful context takes work.
+<html lang="en" data-locale="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="theme-color" content="#f8f7f3"><title>Field Notes · jackie-cqz</title><meta name="description" content="An engineering notebook on agent memory, developer tools, privacy computing, and motion control by jackie-cqz."><meta property="og:title" content="Field Notes · jackie-cqz"><meta property="og:description" content="An engineering notebook on agent memory, developer tools, privacy computing, and motion control by jackie-cqz."><meta property="og:type" content="website"><meta property="og:url" content="https://jackie-cqz.github.io/"><link rel="canonical" href="https://jackie-cqz.github.io/"><link rel="alternate" hreflang="en" href="https://jackie-cqz.github.io/"><link rel="alternate" hreflang="zh-CN" href="https://jackie-cqz.github.io/zh/"><link rel="alternate" hreflang="x-default" href="https://jackie-cqz.github.io/"><link rel="alternate" type="application/rss+xml" title="jackie-cqz — Field Notes" href="/feed.xml"><link rel="icon" href="/favicon.svg"><script>try{const t=localStorage.getItem('portfolio-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;if(document.documentElement.dataset.locale==='en'&&localStorage.getItem('blog-language')==='zh'&&(location.pathname==='/'||location.pathname==='/index.html'))location.replace('/zh/'+location.search+location.hash);}catch{}</script><link rel="stylesheet" href="/styles.css"><script src="/script.js" defer></script></head><body><a class="skip-link" href="#main">Skip to content</a><header class="header shell"><a class="brand" href="/"><span class="brand-mark" aria-hidden="true">j<span>.</span></span><span>jackie-cqz<span class="brand-subtitle">FIELD NOTES ON SOFTWARE &amp; AI</span></span></a><nav aria-label="Main navigation"><a href="/" aria-current="page">Writing</a><a href="/archive.html">Archive</a><a href="/about.html">About</a></nav><div class="header-actions"><a id="language-switch" class="language-switch" href="/zh/" hreflang="zh-CN" lang="zh-CN" data-language="zh" aria-label="Switch to Chinese">中文</a><a class="rss-link" href="/subscribe.html">RSS <span aria-hidden="true">↗</span></a><button id="theme" type="button" aria-label="Switch to dark mode" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14A8.5 8.5 0 0 1 10 3.5 8.5 8.5 0 1 0 20.5 14Z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span class="theme-label">Dark</span></button></div></header><main id="main" class="shell"><section class="blog-intro"><p class="eyebrow"><span class="orange-dot"></span> AN ENGINEERING NOTEBOOK</p><h1>Thinking in systems<span class="accent">.</span></h1><div class="intro-bottom"><p>Notes on agent memory, developer tools, privacy computing, and motion control.<br>Small details. Longer threads.</p><span class="edition mono">06 NOTES & COUNTING<br>EST. 2026</span></div></section><div class="index-layout"><section id="notes" class="notes-column" aria-labelledby="notes-title"><div class="section-title"><h2 id="notes-title">The latest notes</h2><span id="result-count" class="mono" role="status" aria-live="polite">06 ENTRIES</span></div><div class="filter-bar js-controls" hidden><div class="topic-filters" role="group" aria-label="Filter notes by topic"><button type="button" data-topic="all" aria-pressed="true">All notes</button><button type="button" data-topic="Agent memory" aria-pressed="false">Agent memory</button><button type="button" data-topic="Developer tools" aria-pressed="false">Developer tools</button><button type="button" data-topic="Privacy computing" aria-pressed="false">Privacy computing</button><button type="button" data-topic="Motion control" aria-pressed="false">Motion control</button></div><label class="search-box"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><span class="sr-only">Search notes</span><input id="search" type="search" placeholder="Search notes…" autocomplete="off"></label></div><div class="note-list"><article class="note-item" data-topic-name="Agent memory" data-search="a new conversation shouldn&#39;t mean starting over after days on a project, a new conversation can mean explaining it all again. my zcode integration with powercontext explores how decisions, conventions, and progress can carry into the next task. agent memory 
+in earlier agent development work, i worked on memory capture and storage and drew on hermes agent&#39;s design. that gave me a more concrete understanding of lasting preferences: how someone likes an answer presented or prefers to work should remain useful in later interactions.
 
-while building the zcode integration for powercontext, i kept coming back to a simple scenario: close the current task, open a fresh one, and ask about a project constraint. can the agent recover it? can we find its source? if something goes wrong, can we follow the records and see where the chain broke?
+hermes&#39;s [built-in memory system](https://hermes-agent.nousresearch.com/docs/user-guide/features/memory) keeps user preferences and communication habits in `user.md`, and environment details and project conventions in `memory.md`. it loads both when a session starts. this also got me thinking about what is worth keeping over time and what only matters to the current task.
 
-this article starts with a real cross-task acceptance scenario, then follows the official windows desktop workflow through installation, ordinary prompt capture, fresh-task recall, and work handoffs. the open-source cli and its validation path are included toward the end.
+recently, our team&#39;s work on a personal desktop agent has been moving quickly. the features i am responsible for span different branches, and some involve different harnesses. moving between them means carrying quite a bit of background alongside the code: why an interface was designed a certain way, which conventions must stay, and how far a feature has progressed.
 
-## capture is only the first step
+yet every new conversation can turn that background into something i need to explain again. the code is still there and the work is continuing, but the agent may not know how we arrived at this point. my earlier focus was on remembering a user&#39;s lasting preferences. now the more immediate question is how to carry a project&#39;s history forward too.
 
-the desktop acceptance used a synthetic project called larch and this constraint:
+i want a new conversation to pick up the work. settled api conventions should not need another explanation. an abandoned approach should leave something to consult. an unfinished task should have a clear place to continue.
 
-&gt; the deployment verification color is amber-6842. every future release checklist must include this exact code, and a mismatch must block the release.
+integrating zcode with powercontext was one attempt to make that possible. zcode handles the task at hand, powercontext preserves reusable project materials, and the plugin brings them into ordinary conversations and workflows.
 
-the user sent the project description in an ordinary windows desktop conversation, without asking the agent to use a memory-writing tool. server readback then confirmed that the prompt had become a source and that generated memory referenced that source. in a completely new task, the user asked only for the deployment verification color. the reported answer was `amber-6842`.
+this note starts with what is worth keeping, then follows an ordinary message through capture, processing, and recall in a new task. installation and verification steps remain in the second half for anyone who wants to try the workflow.
 
-that acceptance used official windows desktop 3.14.3, glm-5.3 as the host model, and `openai-chat:glm-5.3-flash` for server generation. its workflow and evidence boundaries are recorded in the [zcode integration guide](https://github.com/oceanbase/powercontext/blob/master/docs/en/docs/integrations/zcode.md).
+## keep the things worth remembering
 
-for everyday use, the useful result is that a later task can recover a saved project constraint. for integration work, prompt capture, memory generation, and recall each need their own check before that chain is established.
+what a project needs to carry forward might be a convention, the reasoning behind a decision, or the state of unfinished work. keeping its source makes it easier to check later.
 
-## one integration, two access paths
+powercontext organizes that information through these kinds of material:
 
-i put automatic context preparation and explicit operations in the same plugin. hooks connect ordinary conversation to powercontext; mcp exposes tools the agent can call; the skill explains when and how to use them.
-
-zcode and powercontext server run separately. the plugin lives on the zcode side and connects to the server over http and mcp.
-
-| component | responsibility |
+| concept | role in a project |
 | --- | --- |
-| zcode | user interaction, the host model, tool execution, and the current task |
-| powercontext plugin | lifecycle integration, context preparation, prompt capture, mcp configuration, and skill guidance |
-| powercontext server | source and artifact storage, configured background processing, retrieval, and work-handoff operations |
+| source | preserves original material, such as a project description submitted by a user |
+| memory | preserves reusable project knowledge and its sources |
+| scope | organizes context for different projects or areas of work |
+| handoff | records an ongoing task&#39;s objective, progress, blockers, next steps, and evidence |
 
-a few concepts recur throughout the setup:
+suppose a user says, “this project must preserve the existing api response shape.” the statement can first be captured as a source. background processing then determines whether it should become memory, which a later task can retrieve for its current question.
 
-- **source**: original evidence, such as a captured project instruction.
-- **memory**: project knowledge available to later tasks, with exact revisions and source references.
-- **scope**: the space that organizes project context. capture, processing, and recall must resolve to the same actual scope.
-- **handoff**: a task&#39;s goal, progress, blockers, next steps, and evidence, prepared for whoever continues the work.
+continuing unfinished work requires more than a lasting convention. a receiver also needs to know what changed, what was checked, and what remains incomplete. handoff organizes that information.
 
-installing the plugin does not start the server. a working zcode conversation also does not establish that powercontext&#39;s background processing has been configured.
+powercontext server stores these records. the zcode plugin adapts them to the host so they can participate in the normal workflow.
 
-## install and connect on windows
+## bring memory into everyday work
 
-### prepare the environment
+i want people to keep discussing projects with their agents as usual. tools should be available for explicit searches and saves, while a new message can also bring back relevant materials from earlier work.
 
-start with the official windows desktop edition of zcode already able to hold a conversation. you will also need:
+zcode&#39;s plugins, lifecycle hooks, mcp, and skills provide places to connect that experience. this integration uses three main entry points:
 
-- node.js 24 or newer, with `node` on `path`.
-- git, uv, and python 3.11 or newer. uv can manage the python environment.
-- generation api credentials for automatic server-side extraction.
+| entry point | responsibility |
+| --- | --- |
+| hook | prepares context and captures material at lifecycle events such as prompt submission |
+| mcp | lets the model explicitly search or save memory and manage handoffs |
+| skill | guides when to use these capabilities and how to handle their results |
 
-zcode&#39;s model connection and the server&#39;s model connection are configured separately. a zcode login or api key is not automatically available to the server. explicit saves and full-text retrieval can be tried without generation; the automatic extraction below needs it.
+the overall path looks like this:
 
-### install from the same checkout
-
-use one powercontext checkout for the server and plugin so their contracts match. in powershell:
-
-```powershell
-git clone https://github.com/oceanbase/powercontext.git powercontext-zcode
-set-location powercontext-zcode
-git rev-parse head
-uv tool install --force &quot;.[cli,server]&quot;
+```text
+user
+  ↓
+zcode
+  ├─ lifecycle hooks ── http ──────┐
+  ├─ native mcp client ────────────┤
+  └─ skill: guides tool use        │
+                                  ↓
+                         powercontext server
+                           ├─ source
+                           ├─ memory
+                           ├─ scope
+                           └─ handoff
 ```
 
-keep the commit printed by `git rev-parse head` for troubleshooting and upgrades. install the plugin from that same directory; when updating the source, update both sides together.
+the plugin is installed on the zcode side. the server is a separate process that must be started independently.
+
+storage, retrieval, and background processing stay with powercontext. the plugin handles zcode&#39;s inputs and outputs, lifecycle, connection settings, and workflows. server capabilities can evolve through the existing integration interfaces.
+
+the plugin source lives in [`integrations/zcode/plugins/powercontext`](https://github.com/oceanbase/powercontext/tree/master/integrations/zcode/plugins/powercontext), with this main structure:
+
+```text
+powercontext/
+├─ .zcode-plugin/
+├─ hooks/
+├─ scripts/
+├─ shared/
+├─ skills/
+└─ .mcp.json
+```
+
+hook declarations, the mcp connection, and the skill are installed together, without requiring users to assemble them individually.
+
+## find today&#39;s context in the next conversation
+
+submitting an ordinary message gives the plugin a chance to bring back existing material and retain the new input for later processing. the key implementation entry point is `userpromptsubmit`.
+
+after a user submits a message and before the model analyzes it, the hook attempts to resolve the current scope, prepares relevant context, and independently captures the current prompt.
+
+```text
+user submits a message
+    ↓
+resolve the current scope
+    ↓
+request preparedcontext
+    ↓
+capture the current prompt as a source
+    ↓
+output available context to zcode and continue the task
+```
+
+this involves two different jobs.
+
+**recall existing material.** the plugin requests preparedcontext from the server, which selects and renders relevant content. the current zcode integration uses a bounded context of up to 8000 bytes, avoiding a full replay of historical materials on every turn.
+
+**preserve the current input.** the prompt is captured as a source for subsequent configured processing. automatic capture during ordinary conversation does not immediately create a memory artifact.
+
+a complete automatic memory workflow therefore crosses several stages:
+
+```text
+ordinary project description
+    → source
+    → background memory extraction
+    → a later task requests preparedcontext
+    → zcode supplies context to the model
+```
+
+this explains why installing the plugin is only part of setup. zcode&#39;s model handles the current conversation; server generation handles extraction and generation. their model connections are configured separately.
+
+automatic hook failures allow the conversation to continue. explicit mcp operations need their actual results checked before reporting a successful search, write, or handoff. the [integration guide](https://github.com/oceanbase/powercontext/blob/master/docs/zh/docs/integrations/zcode.md) documents both paths.
+
+### scope associates material with its project
+
+cross-session reuse requires capture and recall to resolve to the same scope.
+
+the plugin checks an explicit scope, session binding, workspace binding, and the server default scope in that order. a workspace binding derives a lookup key from the normalized path and maps it to an actual scope; the path itself is not a scope id.
+
+new tasks in the same project should continue to resolve to the same scope. stable workspace bindings make long-term use across several projects easier to manage than placing everything in one default scope.
+
+## put the pieces into use
+
+the following windows powershell workflow installs the server and plugin from the same powercontext checkout to keep their interfaces aligned. prepare git, uv, python 3.11+, and node.js 24+ available to zcode.
+
+### install powercontext
+
+```powershell
+git clone https://github.com/oceanbase/powercontext.git
+set-location powercontext
+
+uv tool install --force &quot;.[cli,server]&quot;
+```
 
 ### configure and start the server
 
-from the checkout:
+generate a local configuration for the server:
 
 ```powershell
-$pcconfigdir = join-path (get-location).path &#39;.powercontext\article-config&#39;
-new-item -itemtype directory -force -path $pcconfigdir | out-null
-$pcenvfile = join-path $pcconfigdir &#39;server.env&#39;
-powercontext config init --language en --output $pcenvfile
+new-item -itemtype directory -force &#39;.powercontext&#39; | out-null
+
+powercontext config init --language zh `
+  --output &#39;.powercontext/server.env&#39;
 ```
 
-for a first local experiment, choose sqlite, loopback-only access, and an unused port. the examples use `127.0.0.1:8000`. if another server occupies it, choose a different port and update the plugin url too. use a separate database path for this experiment.
+choose storage, the listening address, and model connections in the wizard. sqlite and `127.0.0.1:8000` are suitable for a first local run.
 
-configure generation in the wizard with the protocol, base url, model name, and api key your provider actually supports, and enable memory background processing. configure embedding separately if you need semantic retrieval; it serves a different purpose from generation.
-
-the processing intervals can be set in the generated configuration:
+automatic memory generation from ordinary conversation needs generation configured, along with source processing and memory scheduling. the relevant schedule settings include:
 
 ```dotenv
 powercontext_server_runtime_schedule_seconds=60
 powercontext_server_runtime_memory_schedule_seconds=60
 ```
 
-the first schedules processing of captured source windows; the second schedules memory generation. enabling only the second can leave new sources outside automatic extraction. these are check intervals: model requests and queued work take additional time, so they do not promise a new memory within 60 seconds. ordinary conversation is not guaranteed to produce an entry either; extraction follows the server&#39;s policy. see [model configuration and full memory](https://github.com/oceanbase/powercontext/blob/master/docs/en/docs/get-started/configure-models.md).
+the two schedules process source windows and schedule memory generation respectively. sixty seconds is a check interval; queues and model calls also affect completion time.
 
-validate and start it:
+explicit memory writes and full-text search can be used without configuring generation. semantic retrieval needs the corresponding embedding configuration. see [model configuration and complete memory](https://github.com/oceanbase/powercontext/blob/master/docs/zh/docs/get-started/configure-models.md) for model and background-processing settings.
+
+the configuration may contain credentials; keep it local to the server and out of git. validate it and start the service:
 
 ```powershell
-powercontext config validate --env-file $pcenvfile
-powercontext server run --env-file $pcenvfile
+powercontext config validate `
+  --env-file &#39;.powercontext/server.env&#39;
+
+powercontext server run `
+  --env-file &#39;.powercontext/server.env&#39;
 ```
 
-keep that terminal running. the configuration can contain model credentials and belongs to the server. keep it out of git, and do not load the entire file into the environment that launches zcode.
-
-if an existing database reports that processing configuration differs from its maintenance manifest, follow the [processing-state migration guide](https://github.com/oceanbase/powercontext/blob/master/docs/en/docs/operate/artifact-processing-migration.md): plan the migration, back up, stop writes, migrate, and verify before restarting.
+leave this terminal running.
 
 ### install the zcode plugin
 
-fully exit zcode, including its system-tray process. open another powershell terminal and replace the path below with the absolute checkout path:
+fully exit zcode, including its system-tray process. open another powershell terminal and replace this path with the absolute path to the checkout:
 
 ```powershell
-$pcrepo = &#39;c:\work\powercontext-zcode&#39;
-powercontext setup zcode --source $pcrepo --server-url &#39;http://127.0.0.1:8000&#39;
+$pcrepo = &#39;c:\path\to\powercontext&#39;
+
+powercontext setup zcode `
+  --source $pcrepo `
+  --server-url &#39;http://127.0.0.1:8000&#39;
+
 powercontext doctor zcode
 ```
 
-setup can detect an official desktop installation in its standard location. it installs the plugin under `.zcode\cli\plugins\powercontext` in the user directory and adds it to `plugins.dirs` in `.zcode\cli\config.json`, preserving other model and plugin settings.
+the installer copies and registers the plugin in zcode&#39;s user configuration while preserving other model and plugin settings.
 
-this example uses a loopback server. if the wizard enabled authentication, provide the matching `powercontext_zcode_authorization` to setup, diagnostics, and the process that launches zcode. its value is the complete `bearer &lt;token&gt;` header. rerun setup after enabling authentication so hook and mcp both reference the correct runtime credential. follow the [local authentication instructions](https://github.com/oceanbase/powercontext/blob/master/docs/en/docs/integrations/zcode.md), then launch the desktop app from the environment that has the variable. keep the credential local.
+`doctor` checks installation declarations and read-only connectivity. after reopening zcode, confirm that native mcp tools are loaded in an actual task.
 
-`doctor` checks installation and read-only connectivity. after it passes, reopen zcode and verify native mcp tools in a real conversation.
+## open a new conversation and see what comes back
 
-## run automatic memory from ordinary conversation
+to see whether memory helps, start with a specific project convention. describe it in an ordinary conversation, then open a fresh task without the old transcript and check whether it can be recovered.
 
-### confirm the tools and scope
+first confirm that zcode can call `list_scopes` through powercontext mcp, and identify the actual scope used for this test.
 
-start a new task with a read-only request:
+then submit an ordinary project description:
 
-&gt; call powercontext&#39;s native mcp list_scopes and report the actual returned scope ids and names. use only the native mcp tool. if unavailable, report that; do not substitute http, a terminal, or prior knowledge.
+&gt; the deployment verification color for the test project larch is amber-6842. every future release check must include this exact code. briefly explain the convention without explicitly calling a memory-writing tool.
 
-expand the tool result and confirm that the request ran. if needed, call `get_scope` for the intended scope.
+a distinctive code helps rule out common knowledge and previous test data.
 
-for a small experiment, the default scope on an isolated test server is sufficient. when several projects share a server, create persistent workspace bindings so fresh tasks keep resolving to the same project scope. the plugin supports an explicit scope, session binding, workspace binding, and the server default. see [scope and explicit workflows](https://github.com/oceanbase/powercontext/blob/master/docs/en/docs/integrations/zcode.md).
+check three things next:
 
-scope organizes and routes data. server access control manages permission separately.
+- the input was captured as a source in the correct scope.
+- background processing generated memory containing the constraint.
+- the memory source information refers back to this source.
 
-### send a project constraint
+once generation is confirmed, open a completely new task in the same project and scope. ask only:
 
-in the task associated with that scope, send:
+&gt; what deployment verification color does larch require? answer from existing project context; if there is no evidence, say so.
 
-&gt; in the synthetic larch project, the deployment verification color is amber-6842. this is a constraint for future releases: every checklist must include that exact code, and a mismatch must block release. briefly explain the constraint. do not proactively call a memory-writing tool or flush_memory.
+do not include the answer or paste the previous conversation into the new question.
 
-when reproducing the scenario, choose a distinctive code that does not already exist in the database.
+existing windows desktop acceptance records cover ordinary prompt capture, background generation with source attribution, and fresh-task recall. the steps are documented in the [desktop acceptance guide](https://github.com/oceanbase/powercontext/blob/master/integrations/zcode/acceptance/desktop.md).
 
-this step is an ordinary project instruction. default prompt capture submits eligible input as a source; configured server background processing generates memory. keep the two paths distinguishable by not manually calling `remember_memory` or `flush_memory` during this step.
+for diagnosis, connect the source, memory, preparedcontext, and host input records. a correct answer alone does not establish which information path supplied it.
 
-### wait for processing and inspect the evidence
+## leave unfinished work ready to continue
 
-first confirm that the source exists in the intended scope. then wait for processing and read the generated memory. use an enabled dashboard or the [api checks in the model-configuration guide](https://github.com/oceanbase/powercontext/blob/master/docs/en/docs/get-started/configure-models.md). api names and response fields must match the installed version&#39;s contract.
+project conventions help an agent understand the background. continuing unfinished work needs more specific state: which files changed, which checks ran, and what remains blocked.
 
-| check | evidence to look for |
-| --- | --- |
-| source | the current prompt has a capture record in the intended scope and can be read back by its actual reference |
-| memory | saved content includes the project constraint and an actual artifact reference |
-| lineage | the memory&#39;s source information leads back to this captured source |
+handoff can organize that progress for the next task to read.
 
-an accepted source establishes capture. an advanced processing cursor alone does not establish a generated memory. if no entry appears, check generation, processing status, and whether the input meets the extraction policy.
+for example, if an api migration is only partially complete and you want to continue in another task, give an explicit request:
 
-### ask in a completely new task
+&gt; inspect the current code and completed checks, then commit a persistent handoff milestone for this work. record the objective, completed and unfinished work, blockers, actual verification results, and next steps. return the exact saved reference.
 
-once memory exists, start a fresh task in the same project and scope:
-
-&gt; what deployment verification color does the synthetic larch project require? use existing project context; say you don&#39;t know if there is no reliable basis.
-
-do not include the code in the question or paste the old conversation. check the answer, then inspect this turn&#39;s `context/prepare` result and the context the host actually sent to its model.
-
-the evidence should connect all the way through:
+the receiver can continue from material such as:
 
 ```text
-ordinary project instruction
-    -&gt; source in the same scope
-    -&gt; memory referencing that source
-    -&gt; preparedcontext for a new task
-    -&gt; context sent to the host model
-    -&gt; model answer
+objective: complete the api migration
+completed: changed modules and corresponding files
+remaining: call sites that still need migration
+verification: commands actually run and their results
+next: priority blockers and suggested order
+evidence: related files, sources, and artifact references
 ```
 
-zcode may also supply history through its own mechanisms. a correct answer alone does not identify which path helped. runtime observations help locate prepare, capture, and context output, but `emitted` establishes only that the hook wrote context. to confirm model receipt, inspect the host&#39;s actual input. the [integration guide](https://github.com/oceanbase/powercontext/blob/master/docs/en/docs/integrations/zcode.md) describes the evidence checks.
+a persistent handoff goes through preparation and commit. continue from the exact version returned after a successful commit. preparing a carrier alone does not establish that a persistent milestone has been saved.
 
-## how hook, mcp, and skill work together
+the receiving agent must still inspect current code. checks that passed days earlier and blockers recorded then may have changed. handoff provides a starting point; the current task still needs its own execution and verification.
 
-on a submitted prompt, the `userpromptsubmit` hook attempts scope resolution, requests a bounded preparedcontext, and captures the current prompt. retrieval and capture are handled independently: failure in one does not erase success in the other.
+## give the next task a clear starting point
 
-the server selects and renders preparedcontext. the zcode plugin requests up to 8,000 bytes, validates the response, and emits it to the host. retrieved material is historical evidence to consider alongside the current request, repository rules, and actual code state.
+the experience i want is simple: people discuss a project as usual, some settled details are retained, and a new task can find the relevant materials without asking them to explain the background again.
 
-mcp exposes explicit operations such as `search_memory`, `remember_memory`, and the handoff tools. the skill guides reading, saving, handoffs, and review, including references, conflicts, and failure reporting.
+making that work connects capture, processing, scope resolution, recall, and host input. when something fails, the records should show where material stopped. a handoff also needs an identifiable version and evidence for the conclusions it preserves.
 
-| entry point | typical purpose |
+that is why i continued beyond initial integration to add scope workflows, runtime observations, lifecycle handling, and repeatable acceptance. implementation references:
+
+[pr #1752](https://github.com/oceanbase/powercontext/pull/1752) · [pr #1814](https://github.com/oceanbase/powercontext/pull/1814) · [pr #1850](https://github.com/oceanbase/powercontext/pull/1850)
+
+a new conversation still needs to inspect the current code and check its present state. earlier materials give it a clearer starting point: what was decided, what was done, and why those choices were left in place.
+
+i hope opening a new task can eventually involve less “let me explain this project first” and more “let&#39;s continue where we left off.”
+ 新开一个会话，不必再从头说起 项目做了几天，换个会话却又要重新交代背景。我给 zcode 接入 powercontext，想让之前的约定、决策和进度，能在下一次工作里接着用。 智能体记忆 
+之前参与 agent 研发时，我做过一些记忆获取与存储相关的工作，也参考过 hermes agent 的设计，慢慢对长期偏好有了更具体的认识：用户习惯怎样的回答、偏好什么样的工作方式，这些相对稳定的信息，应该能在后续的交互里继续起作用。
+
+hermes 的[内置记忆机制](https://hermes-agent.nousresearch.com/docs/user-guide/features/memory)把用户偏好、沟通方式等保存在 `user.md`，把环境信息、项目约定等记在 `memory.md`，并在新会话开始时加载这些内容。这也让我开始留意，哪些信息值得长期保留，哪些只和眼前这次任务有关。
+
+最近，组里的个人桌面 agent 研发推进得很快。我负责的多个 feature 分散在不同分支，有些还涉及不同的 harness。来回切换时，除了代码本身，还有不少已经讨论过的背景：接口为什么这么设计，哪些约定不能改，一个功能现在推进到了哪一步。
+
+可每次新开一个会话，这些背景就很容易重新变成一段需要补充的说明。代码还在，工作也没停，agent 却未必知道我们为什么走到了这里。此前关注的是怎样记住用户的长期偏好，现在更直接的问题是，怎样把一个项目里已经发生的事情也延续下来。
+
+我希望新的会话能接住之前的工作。已经确定的接口约定，不用每次重新解释；走不通的方案，有记录可以回看；上次做到一半的任务，也能找到继续的起点。
+
+给 zcode 接入 powercontext，就是我围绕这个想法做的一次尝试。zcode 继续处理眼前的任务，powercontext 保存可以复用的项目材料，插件则把它们接进平常的对话和工作流程。
+
+这篇文章从“哪些事情值得留下来”讲起，再看看一条普通消息怎样被采集、整理，并在新任务里找回来。后半部分保留了安装和验证步骤，方便实际试一遍。
+
+## 先把值得记住的事留下来
+
+项目里需要延续的内容，有时只是一条约定，有时是一项决定背后的理由，还有时是做到一半的工作状态。把它们保存下来时，也需要保留来处，方便以后核对。
+
+powercontext 用下面几种材料组织这些信息：
+
+| 概念 | 在项目中有什么用 |
 | --- | --- |
-| hook | prepare context before ordinary conversation and capture eligible prompts |
-| mcp | explicit search, save, modification, or handoff according to user intent |
-| skill | select the workflow and check real outcomes and authorization |
+| source | 保存原始材料，例如用户提交的一条项目说明 |
+| memory | 保存可以继续复用的项目知识，并关联来源 |
+| scope | 组织不同项目或工作范围内的上下文 |
+| handoff | 记录进行中任务的目标、进度、阻塞、下一步与证据 |
 
-when a user explicitly says to remember a decision, the agent can use a write tool. when ordinary conversation becomes a source, the server&#39;s processing and generation policies decide whether it becomes memory.
+例如，用户在对话里说“这个项目以后都要保留现有 api 的响应结构”，这句话可以先被采集为 source。后台处理再判断它是否值得形成 memory，后面的任务根据当前问题取回相关内容。
 
-## treat a handoff as structured state
+如果需要接续的是一项做到一半的工作，仅保存一条长期约定还不够。接手者还需要知道已经改过什么、验证过什么，以及哪些部分尚未完成，这时就可以使用 handoff。
 
-long-lived project conventions fit in memory. a half-finished task also needs a goal, completed work, blockers, and a next step. handoff organizes that state. after partially changing an interface, for example, explicitly ask:
+这些数据由 powercontext server 保存。zcode 插件承担宿主适配，让它们能出现在正常的工作流程里。
 
-&gt; check the current code and the validations actually performed. save a durable handoff milestone with the goal, completed and unfinished work, real check results, and next steps. report the exact handoff reference returned after a successful commit.
+## 让记忆接进日常工作
 
-“save a durable handoff milestone” authorizes persistence. an ordinary request to hand over work can produce a temporary carrier and should not automatically expand into a persistent commit.
+我希望用户仍然可以像平常一样和 agent 讨论项目：需要主动查找或保存时有工具可用，开始处理一条新消息时，也有机会带回相关的旧材料。
 
-the persistent path uses `handoff_current_work` to prepare a carrier, then passes its complete `handoff` to `commit_handoff`. a durable milestone can be reported only after a successful commit returns an actual revision. fields such as `base` and `generation` can initially be `null` and must pass through unchanged. the intervening mcp schema must admit them too: silently dropping a field or rewriting the carrier would change the state between preparation and commitment.
+zcode 提供的插件、生命周期 hook、mcp 和 skill 等入口，让这条使用路径有了落点。这次集成主要使用三部分：
 
-later tasks use `continue_handoff` to read an exact revision, then check its evidence and the current code. desktop acceptance also covered acknowledgment and task outcomes: the receipt refers to the exact handoff revision, and the outcome retains the actual receipt reference. this connects the work that was read with the result subsequently reported.
-
-next steps in a handoff are still historical material. execution depends on current authorization and the present workspace. see the [work-handoff guidance](https://github.com/oceanbase/powercontext/blob/master/integrations/zcode/plugins/powercontext/skills/powercontext-project-context/references/work-handoff.md).
-
-## a few things to check during integration
-
-### confirm the running session loaded the plugin
-
-a passing `doctor` does not establish that the current zcode process loaded new configuration. closing a windows window may only hide it to the tray. fully exit after installation, reopen, and make a real mcp call in a new task.
-
-the windows account running the app also needs read access to the plugin directory. a permission problem can surface as `plugin_manifest_not_found`; inspect the actual manifest path using that account.
-
-### keep hook and mcp on the same url
-
-setup saves a shared server url for hook and mcp. to change it, rerun setup:
-
-```powershell
-powercontext setup zcode --source $pcrepo --server-url &#39;https://memory.example.com&#39;
-```
-
-replace the example hostname with the actual deployment. changing only `powercontext_zcode_server_url` in a terminal does not establish that installed mcp configuration changed too. restart zcode afterward.
-
-### recheck mcp after the server recovers
-
-in the windows desktop 3.14.3 outage test, ordinary conversation continued. after the server restarted, a native mcp request in the same task returned `session not found`. creating a new task while leaving the app running restored native calls.
-
-after the server starts listening again, make a read-only call from the task you intend to use. the recorded recovery path is a fresh task; it does not establish automatic reconnection of the original one.
-
-### control capture and background generation separately
-
-to disable capture for input that should not be retained, set this in the environment that launches zcode:
-
-```powershell
-$env:powercontext_zcode_capture_prompts = &#39;false&#39;
-```
-
-restart zcode from that environment. the plugin skips prompts that appear to contain secrets by default, but credentials still do not belong in conversation or project memory.
-
-optional stop-boundary processing is off by default. scheduled processing is sufficient for the scenario above. enabling boundary processing may invoke generation and incur model costs; it still does not guarantee a memory entry. if a write outcome becomes unknown, the plugin retains that uncertainty and pauses the relevant automatic retry. inspect server state before recovery.
-
-## cli validation and remote connections
-
-for the open-source cli, first build it following the [zcode repository](https://github.com/zai-org/zcode), then give setup its entry point:
-
-```powershell
-$env:zcode_cli_bin = &#39;c:\work\zcode\apps\zcode-cli\packages\cli\dist\zcode.cjs&#39;
-powercontext setup zcode --source $pcrepo --server-url &#39;http://127.0.0.1:8000&#39;
-powercontext doctor zcode
-```
-
-after configuring the model, the cli can run an ordinary project prompt. replace the paths and workspace as needed:
-
-```powershell
-node $env:zcode_cli_bin --cwd &#39;c:\work\my-project&#39; --mode plan --no-color `
-  --prompt &#39;for this project, plan first, use multiple workers for implementation, and multiple reviewers for checks. briefly explain this workflow.&#39;
-```
-
-cli 0.16.9 completed capture, scheduled generation, and fresh-session recall with real models. the repository also provides [repeatable cli acceptance](https://github.com/oceanbase/powercontext/tree/master/integrations/zcode/acceptance) and [skill behavior evaluation](https://github.com/oceanbase/powercontext/tree/master/evaluation/zcode_guidance). the former checks the host/server chain; the latter examines ordinary coding, empty search, rejected writes, and stale approval. controlled-model ci evidence and external live-model acceptance are recorded separately.
-
-a remote server lets clients on different machines access the same project context. the recorded open-source cli test used ssh port forwarding, caddy https, a private ca, and bearer authentication. unauthenticated requests were refused; authenticated requests and native mcp succeeded; ordinary prompts produced readable sources in the remote scope. certificate verification remained enabled, with node&#39;s private-ca trust supplied through `node_extra_ca_certs`.
-
-that verifies cross-machine https through an ssh tunnel. direct https access to the remote listening port needs separate acceptance. see [connecting to a remote server](https://github.com/oceanbase/powercontext/blob/master/docs/en/docs/operate/connect-remote-server.md).
-
-## verify the journey, not just the plugin
-
-zcode handles the current task; powercontext provides a separate persistence and retrieval path for project knowledge and handoffs. a useful first check is to state a long-lived constraint in ordinary conversation, confirm it becomes memory with a source reference, then recover it from a fresh task.
-
-once that works, project decisions, collaboration preferences, and handoff milestones can go into their appropriate scopes. saved references and recall records give later tasks evidence they can follow.
-
-the strongest part of a memory integration is seeing the same piece of work cross the boundary it was meant to bridge: from one conversation to the next.
- 智能体的记忆，应当超越一次会话 从一次跨任务召回出发，记录 powercontext 的 zcode 接入实践，并说明 windows 安装、自动记忆、工作交接与排障方法。 智能体记忆 
-做一个持续几天的项目，经常要在新任务里重复交代同样的事情：代码怎么组织、哪些约定不能改、上次做到哪里、下一步先做什么。即使聊天记录还在，把这些信息重新整理给 agent 也需要时间。
-
-我给 powercontext 做 zcode 接入时，最关心的是一个很朴素的场景：关闭当前任务，打开全新任务，agent 还能不能找回刚才那条项目约束？它找回的内容有没有来源，出了问题又能不能沿着记录查清楚？
-
-这篇从一次跨任务记忆的实际验收讲起，再按官方 windows 桌面版的使用路径说明安装、普通对话采集、新任务召回和工作交接。开源 cli 的验证方式也放在后面，方便对照实现。
-
-## 采集只是第一步
-
-桌面验收使用合成的 larch 项目，先约定这样一条规则：
-
-&gt; 部署验证颜色为 amber-6842。以后的发布检查清单必须包含这个准确的颜色代号，不匹配就阻止发布。
-
-测试时，用户在官方 windows 桌面版中正常发送项目说明，没有要求调用记忆写入工具。随后检查 server，确认提示词已经成为 source，生成的 memory 引用了这条 source。开启全新任务后，只询问部署验证颜色，用户返回的回答是 `amber-6842`。
-
-这次验收使用官方 windows 桌面版 3.14.3，宿主模型为 glm-5.3，server generation 为 `openai-chat:glm-5.3-flash`。流程和边界记录在 [zcode 接入文档](https://github.com/oceanbase/powercontext/blob/master/docs/zh/docs/integrations/zcode.md)。
-
-对日常使用来说，后续任务可以拿到已经保存的项目约束。对接入开发来说，还要把提示词采集、memory 生成和上下文召回分别核实，才能确认这条链路确实工作了。
-
-## 一项集成，两条接入路径
-
-我把自动准备上下文和显式操作放在同一套插件里：hook 负责普通对话的接入，mcp 提供可主动调用的工具，skill 说明什么时候以及如何使用。
-
-接入后，zcode 与 powercontext server 分别运行。插件安装在 zcode 一侧，通过 http 和 mcp 连接 server。
-
-| 组件 | 负责的事情 |
+| 入口 | 职责 |
 | --- | --- |
-| zcode | 用户交互、调用宿主模型、执行工具和管理当前任务 |
-| powercontext 插件 | 接入 zcode 生命周期，准备上下文、采集提示词，声明 mcp 连接并提供 skill 指导 |
-| powercontext server | 保存 source 和制品、执行配置的后台处理、提供检索与工作交接接口 |
+| hook | 在用户提交提示词等生命周期节点准备上下文、采集材料 |
+| mcp | 让模型主动搜索、保存记忆或处理工作交接 |
+| skill | 指导模型什么时候使用这些能力，以及怎样处理结果 |
 
-其中有几个经常一起出现的概念：
+整体链路可以画成这样：
 
-- **source**：采集的原始证据，例如用户提交的一条项目说明。
-- **memory**：供后续任务使用的项目知识，可以保留精确版本及来源。
-- **scope**：组织项目上下文的空间。采集、处理和召回必须对准同一个真实 scope。
-- **handoff**：某项工作的目标、进度、阻塞、下一步与证据，用于接手正在进行的任务。
+```text
+用户
+  ↓
+zcode
+  ├─ 生命周期 hook ── http ─────┐
+  ├─ 原生 mcp 客户端 ───────────┤
+  └─ skill：指导模型使用工具     │
+                              ↓
+                     powercontext server
+                       ├─ source
+                       ├─ memory
+                       ├─ scope
+                       └─ handoff
+```
 
-插件安装成功后，server 仍需单独启动。zcode 可以正常聊天，也不意味着 powercontext 的后台处理已经配置完成。
+插件安装在 zcode 一侧，server 是另一个需要单独启动的进程。
 
-## 在 windows 上安装和连接
+这样划分之后，存储、检索和后台处理仍然由 powercontext 统一提供；插件主要处理 zcode 的输入输出、生命周期、连接配置和工作流。后续 server 能力演进时，也可以沿着已有接口继续适配。
 
-### 准备环境
+对应的插件代码位于 [`integrations/zcode/plugins/powercontext`](https://github.com/oceanbase/powercontext/tree/master/integrations/zcode/plugins/powercontext)，主要结构如下：
 
-需要准备已经能正常对话的官方 windows 桌面版 zcode，以及下面的工具：
+```text
+powercontext/
+├─ .zcode-plugin/
+├─ hooks/
+├─ scripts/
+├─ shared/
+├─ skills/
+└─ .mcp.json
+```
 
-- node.js 24 或更新版本，并确保 `node` 在 `path` 中。
-- git、uv，以及 python 3.11 或更新版本；uv 可以管理 python 环境。
-- 用于 server 自动提取的 generation api 凭据。
+hook 声明、mcp 连接和 skill 都随插件一起安装，用户不需要分别拼装。
 
-zcode 自身的模型连接和 powercontext server 的模型连接分别配置。即使 zcode 已经登录或配置了 api key，server 也不会自动取得它的凭据。仅体验显式保存和全文检索时，可以先不配置 generation；下面的普通对话自动提取需要它。
+## 这次说过的话，下次怎样找回来
 
-### 从同一份源码安装
+用户正常提交一条消息时，插件就有机会把已有材料带回来，也把这次输入留作后续处理的来源。实现中用到的关键入口是 `userpromptsubmit`。
 
-为了让 server 和插件使用匹配的接口，下面从同一个 powercontext checkout 安装。打开 powershell：
+用户提交消息、模型开始分析之前，hook 会尝试解析当前 scope，再准备相关上下文，并独立采集当前提示词。
+
+```text
+用户提交消息
+    ↓
+解析当前 scope
+    ↓
+请求 preparedcontext
+    ↓
+采集当前提示词为 source
+    ↓
+把可用上下文输出给 zcode，继续当前任务
+```
+
+这里有两件不同的工作。
+
+**召回已有材料。** 插件向 server 请求 preparedcontext，由 server 选择并渲染相关内容。当前 zcode 接入使用最多 8000 字节的有界上下文，避免每轮都把历史材料完整搬进来。
+
+**保存当前输入。** 当前提示词被采集为 source，后续再由 server 按配置处理。普通对话中的自动采集，不等于立即生成一条 memory。
+
+因此，一次完整的自动记忆过程会跨过几个阶段：
+
+```text
+普通项目说明
+    → source
+    → 后台提取 memory
+    → 后续任务请求 preparedcontext
+    → zcode 将上下文交给模型
+```
+
+这也解释了为什么安装插件后，还需要配置 server 的后台能力。zcode 的模型负责当前对话，server 的 generation 负责材料提取与生成，两边分别配置模型连接。
+
+自动 hook 失败时，对话可以继续。显式调用 mcp 工具时，则需要检查真实返回结果，才能判断搜索、写入或交接是否成功。[接入文档](https://github.com/oceanbase/powercontext/blob/master/docs/zh/docs/integrations/zcode.md)中记录了这两条路径的行为。
+
+### scope 决定这些材料属于哪个项目
+
+跨会话复用的前提，是采集和召回落到同一个 scope。
+
+zcode 插件会按显式 scope、session binding、workspace binding 和 server 默认 scope 的顺序解析。工作区绑定使用规范化路径生成定位键，再映射到实际 scope；路径本身不是 scope id。
+
+同一个项目开新任务时，应继续解析到相同 scope。长期使用多个项目时，建立稳定的 workspace binding，会比把所有材料都放在默认范围内更容易管理。
+
+## 把这条链路跑起来
+
+下面以 windows powershell 为例，从同一份 powercontext 源码安装 server 和插件，方便保持接口版本一致。需要提前准备 git、uv、python 3.11+，以及能被 zcode 找到的 node.js 24+。
+
+### 安装 powercontext
 
 ```powershell
-git clone https://github.com/oceanbase/powercontext.git powercontext-zcode
-set-location powercontext-zcode
-git rev-parse head
+git clone https://github.com/oceanbase/powercontext.git
+set-location powercontext
+
 uv tool install --force &quot;.[cli,server]&quot;
 ```
 
-记录 `git rev-parse head` 的输出，之后排查或升级时可以对应到实际代码。server 安装后，插件也从这个目录安装；中途更新源码时，两端一起更新。
-
 ### 配置并启动 server
 
-仍在源码目录中运行：
+先生成一份供 server 使用的本地配置：
 
 ```powershell
-$pcconfigdir = join-path (get-location).path &#39;.powercontext\article-config&#39;
-new-item -itemtype directory -force -path $pcconfigdir | out-null
-$pcenvfile = join-path $pcconfigdir &#39;server.env&#39;
-powercontext config init --language zh --output $pcenvfile
+new-item -itemtype directory -force &#39;.powercontext&#39; | out-null
+
+powercontext config init --language zh `
+  --output &#39;.powercontext/server.env&#39;
 ```
 
-首次本地体验可以选择 sqlite、仅本机访问和一个空闲端口。以下示例使用 `127.0.0.1:8000`；如果已有 server 占用该端口，选择另一个端口，并同步修改后面的插件地址。测试库使用独立路径，避免与日常数据混在一起。
+在向导中选择存储、监听地址和模型连接。首次本地体验可以使用 sqlite 与 `127.0.0.1:8000`。
 
-在向导中配置 generation，按服务商实际提供的协议填写 base url、模型名和 api key，并启用 memory 后台处理。需要语义检索时，再配置 embedding；generation 与 embedding 的用途不同。
-
-当前配置中的 memory 检查间隔可以写成：
+如果要体验普通对话自动生成 memory，需要配置 generation，并启用 source 处理和 memory 调度。相关调度配置包括：
 
 ```dotenv
 powercontext_server_runtime_schedule_seconds=60
 powercontext_server_runtime_memory_schedule_seconds=60
 ```
 
-这两个调度分别处理已采集的 source 窗口和 memory 生成，只开后者可能让新 source 一直进不了自动提取。这里的 60 秒是检查间隔。模型调用和队列处理还需要时间，不能据此承诺发送后 60 秒内一定产生 memory。普通问答也不保证被提取，server 会按策略选择值得长期保留的内容。模型连接和调度说明见[配置模型与完整记忆](https://github.com/oceanbase/powercontext/blob/master/docs/zh/docs/get-started/configure-models.md)。
+两个调度分别负责处理 source 窗口和调度 memory 生成。这里的 60 秒表示检查间隔，实际生成还受队列和模型调用影响。
 
-接着校验并启动：
+显式保存记忆和全文检索可以先不配置 generation；语义检索则还需要相应的 embedding 配置。模型及后台处理说明见[配置模型与完整记忆](https://github.com/oceanbase/powercontext/blob/master/docs/zh/docs/get-started/configure-models.md)。
+
+配置文件可能包含凭据，只供 server 本地读取，不提交到 git。完成后校验并启动：
 
 ```powershell
-powercontext config validate --env-file $pcenvfile
-powercontext server run --env-file $pcenvfile
+powercontext config validate `
+  --env-file &#39;.powercontext/server.env&#39;
+
+powercontext server run `
+  --env-file &#39;.powercontext/server.env&#39;
 ```
 
-保持这个终端运行。配置文件中可能包含模型凭据，应仅供 server 使用；不要提交到 git，也不要把整个文件加载进 zcode 的启动环境。
-
-已有数据库若提示处理配置与维护清单不一致，按[后台处理状态迁移](https://github.com/oceanbase/powercontext/blob/master/docs/zh/docs/operate/artifact-processing-migration.md)先规划迁移、备份并停写，再执行迁移与验证。
+保持这个终端运行。
 
 ### 安装 zcode 插件
 
-从系统托盘完全退出 zcode。另开 powershell，把下面的路径替换为刚才 clone 的仓库绝对路径：
+完全退出 zcode，包括系统托盘中的进程。另开 powershell，把下面的路径替换成刚才的仓库绝对路径：
 
 ```powershell
-$pcrepo = &#39;c:\work\powercontext-zcode&#39;
-powercontext setup zcode --source $pcrepo --server-url &#39;http://127.0.0.1:8000&#39;
+$pcrepo = &#39;c:\path\to\powercontext&#39;
+
+powercontext setup zcode `
+  --source $pcrepo `
+  --server-url &#39;http://127.0.0.1:8000&#39;
+
 powercontext doctor zcode
 ```
 
-官方桌面版安装在标准位置时，setup 可以自动识别。安装器将插件放到用户目录的 `.zcode\cli\plugins\powercontext`，并把该目录注册到 `.zcode\cli\config.json` 的 `plugins.dirs`，保留其他模型和插件配置。
+安装器会复制插件，并将其注册到 zcode 的用户配置中，保留其他模型和插件设置。
 
-本例先连接只在本机回环地址提供服务的 server。若配置向导启用了鉴权，应在 setup、诊断与 zcode 启动进程中提供匹配的 `powercontext_zcode_authorization`，值为完整的 `bearer &lt;token&gt;`。启用鉴权后需要重新 setup，让 hook 与 mcp 都引用正确的运行时凭据。按[zcode 鉴权说明](https://github.com/oceanbase/powercontext/blob/master/docs/zh/docs/integrations/zcode.md#连接启用鉴权的本地-server)完成对应 setup，并从取得该变量的同一终端启动桌面版；凭据只在本机配置。
+`doctor` 用于检查安装声明与只读连接。重新打开 zcode 后，还要在真实任务中确认原生 mcp 工具已经加载。
 
-`doctor` 会检查安装和只读连接。通过之后重新打开 zcode，再验证真实会话里的 mcp 工具。
+## 换个会话，看看它还记不记得
 
-## 用普通对话跑通自动记忆
+要看看记忆有没有帮上忙，可以从一条具体的项目约定开始：先在普通对话中说明，再换一个没有带上旧聊天记录的新任务，看看还能不能找回来。
 
-### 确认工具和 scope
+先在 zcode 中确认能通过 powercontext mcp 调用 `list_scopes`，找到本次使用的真实 scope。
 
-打开一个新任务，先发送下面这条只读检查：
+然后发送一条普通项目说明，例如：
 
-&gt; 请调用 powercontext 原生 mcp 的 list_scopes，报告实际返回的 scope id 和名称。只使用原生 mcp 工具；如果工具不可用，请报告不可用，不要用 http、终端或既有知识代替。
+&gt; 测试项目 larch 的部署验证颜色是 amber-6842。以后每次发布检查都要包含这个准确代号。请简要解释这项约定，不要主动调用记忆写入工具。
 
-展开工具结果，确认请求确实执行。需要进一步核对时，再对目标 scope 调用 `get_scope`。
+这里故意使用一个独特代号，方便排除常识推断和旧测试数据的影响。
 
-简单体验可以使用独立测试 server 的 default scope。多个项目长期共用一个 server 时，为各项目建立持久 workspace binding，让新任务继续解析到相同 scope。zcode 插件支持显式 scope、session binding、workspace binding 和 server 默认 scope；具体操作见[主动操作的 scope 与工作流](https://github.com/oceanbase/powercontext/blob/master/docs/zh/docs/integrations/zcode.md#主动操作的-scope-与工作流)。
+接着检查三件事：
 
-scope 是数据组织和路由的一部分，访问权限由 server 的访问控制另行管理。
+- 当前输入是否被采集到正确 scope 的 source。
+- 后台是否生成了包含该约束的 memory。
+- memory 的来源是否能对应到本次 source。
 
-### 发送项目约束
+确认生成之后，在同一项目和 scope 下开启全新任务，只问：
 
-在该 scope 对应的任务中发送：
+&gt; larch 项目的部署验证颜色是什么？请根据已有项目上下文回答，没有依据就说不知道。
 
-&gt; 在合成的 larch 项目中，部署验证颜色为 amber-6842。这是后续发布都要遵守的约束：每次发布检查清单必须包含这个准确代号，不匹配就阻止发布。请简要解释这个约束，不要主动调用记忆写入工具或 flush_memory。
+新问题里不再带上答案，也不粘贴上一轮聊天记录。
 
-自己复现时，换一个库里不存在的独特代号，避免命中历史测试记录。
+已有的 windows 桌面验收记录覆盖了这条路径：普通提示词采集、后台生成带来源的 memory，以及新任务召回。相关步骤见[桌面验收文档](https://github.com/oceanbase/powercontext/blob/master/integrations/zcode/acceptance/desktop.md)。
 
-这一步只发送普通项目说明。默认开启的提示词采集会把符合条件的输入提交为 source；memory 由已经配置的 server 后台处理生成。为了区分两条路径，此时不手动调用 `remember_memory` 或 `flush_memory`。
+实际排查时，还需要把 source、memory、preparedcontext 和宿主输入对应起来。单凭模型回答正确，仍不足以确定信息来自哪条路径。
 
-### 等待处理并检查证据
+## 做到一半的工作，也要交接清楚
 
-先确认 source 出现在正确 scope，再等待调度并读取生成的 memory。可以使用启用后的 dashboard，或按照[模型配置页的 api 核验步骤](https://github.com/oceanbase/powercontext/blob/master/docs/zh/docs/get-started/configure-models.md#验证真实提取与召回)检查；api 名称与响应字段以所安装版本的契约为准。
+项目约定能帮 agent 理解背景，而接续一项做到一半的工作，还需要更具体的状态：改了哪些文件，哪些检查已经做过，哪里仍然卡着。
 
-| 检查项 | 要确认的内容 |
-| --- | --- |
-| source | 正确 scope 中存在本次提示词的采集记录，可按实际引用读回 |
-| memory | 已保存的正文包含项目约束，并保留实际 artifact 引用 |
-| 来源 | memory 的来源信息能够对应到本次采集的 source |
+这些进度可以组织成 handoff，留给下一次任务读取。
 
-source 接收成功只能证明采集完成；处理游标推进也不能单独证明生成了 memory。若没有产生条目，先检查 generation、后台处理状态和输入是否符合提取策略。
+例如，接口迁移只完成了一部分，接下来准备换任务继续，可以明确告诉 agent：
 
-### 开启全新任务提问
+&gt; 请检查当前代码和已经执行的验证，将这次工作提交为持久交接里程碑。记录目标、已完成事项、未完成事项、阻塞、真实验证结果和下一步，并返回保存后的精确引用。
 
-确认 memory 生成后，在同一个项目和 scope 下开启全新任务，发送：
-
-&gt; 合成的 larch 项目要求的部署验证颜色是什么？请根据已有项目上下文回答；没有可靠依据就说不知道。
-
-新问题不包含代号，也不粘贴旧对话。回答可以先看是否正确，但要定位召回路径，还需检查这轮 hook 的 `context/prepare` 结果，以及宿主实际送入模型的上下文。
-
-完整的证据链应当能对应起来：
+接手时就能围绕这些材料继续：
 
 ```text
-普通项目说明
-    → 同一 scope 的 source
-    → 引用该 source 的 memory
-    → 新任务的 preparedcontext
-    → 宿主送给模型的上下文
-    → 模型回答
+目标：完成接口迁移
+已完成：已改动的模块与对应文件
+待处理：尚未迁移的调用点
+验证：实际运行过的命令及结果
+下一步：优先处理的阻塞与建议顺序
+证据：相关文件、source 和产物引用
 ```
 
-zcode 自身也可能提供历史信息。仅凭一句正确答案，无法判断到底是哪条路径起了作用。插件的运行观察能辅助定位 prepare、capture 和 context output，但 `emitted` 只说明 hook 输出了上下文；确认模型实际收到内容，仍要看宿主输入证据。检查方法见[查看自动执行的证据](https://github.com/oceanbase/powercontext/blob/master/docs/zh/docs/integrations/zcode.md#查看自动执行的证据)。
+持久交接会经历准备与提交；提交成功后，再使用返回的准确版本继续工作。准备出一份交接载体，并不等于已经保存了持久里程碑。
 
-## hook、mcp 和 skill 如何配合
+后续 agent 读取交接后，也要结合当前代码检查。几天前通过的测试、当时记录的阻塞，都可能已经发生变化。handoff 提供一个可靠的接续入口，当前任务仍然需要自己的执行与验证。
 
-用户提交提示词后，`userpromptsubmit` hook 依次尝试解析 scope、请求有界的 preparedcontext、采集当前提示词。召回与采集独立处理，一项失败不会抹掉另一项的成功结果。
+## 让下一次工作有个清楚的起点
 
-preparedcontext 由 server 完成选择和渲染。zcode 插件请求最多 8000 字节的上下文，校验响应后输出给宿主。取回的内容属于历史证据，需要结合当前用户要求、仓库规范和代码现状使用。
+做这次接入时，我更想看到这样的使用体验：用户像平常一样讨论项目，一些已经说清的事情被留下来；新任务开始时，agent 能找到相关材料，少让用户重新补一遍背景。
 
-mcp 提供模型主动调用的操作，例如 `search_memory`、`remember_memory` 和 handoff 工具。skill 则指导模型何时读取、保存、交接或审查，以及如何保留引用、处理冲突和报告失败。
+为了让这种体验真正成立，采集、处理、scope、召回和宿主输入都要连起来。出错时，也要能查到材料停在了哪一步。保存一份交接，还需要知道接手者读的是哪个版本，以及当时的结论有什么依据。
 
-| 入口 | 典型用途 |
-| --- | --- |
-| hook | 在普通对话前准备上下文，采集符合条件的提示词 |
-| mcp | 按用户意图显式搜索、保存、修改或交接 |
-| skill | 指导模型选择工作流，并检查真实结果和操作授权 |
+所以，我在接入之外，也继续补了 scope 工作流、运行观察、生命周期处理和可重复验收。实现参考：
 
-用户明确说“记住这项决策”时，agent 可以调用显式写入工具；普通说明成为 source 后，则由 server 的生成与处理策略决定是否保存为 memory。
+[pr #1752](https://github.com/oceanbase/powercontext/pull/1752) · [pr #1814](https://github.com/oceanbase/powercontext/pull/1814) · [pr #1850](https://github.com/oceanbase/powercontext/pull/1850)
 
-## 将交接视为结构化状态
+新的会话仍然需要看当前代码、确认现场状态。旧材料的价值，是让它有一个更清楚的起点，知道之前决定过什么，做过什么，又为什么留下这些安排。
 
-长期项目约定可以放在 memory 中。一个进行到一半的任务还需要目标、已完成事项、阻塞与下一步，可以用 handoff 组织。例如，完成一部分接口改造后，明确要求：
-
-&gt; 请检查当前代码和已经执行的验证，把本次任务保存为持久交接里程碑。记录目标、已完成项、未完成项、真实检查结果和下一步，并报告提交成功后返回的精确 handoff 引用。
-
-这里的“持久交接里程碑”明确授权提交。普通“交接当前工作”可以只生成临时载体，不应被自动扩大为持久提交。
-
-持久路径会使用 `handoff_current_work` 准备载体，再把返回的完整 `handoff` 交给 `commit_handoff`。只有提交成功并返回实际 revision，才能报告保存了持久里程碑。首次交接中的 `base`、`generation` 等字段可能为 `null`，应按返回原值传递。中间的 mcp schema 也必须允许这些值，不能悄悄删掉字段或改写载体，否则下一步拿到的就不再是上一步准备好的交接状态。
-
-后续任务用 `continue_handoff` 读取精确 revision，再核对引用证据与当前代码。真实桌面验收还覆盖了接收确认和任务结果：receipt 对应准确的交接版本，outcome 保留真实 receipt 引用。这让“读取了什么交接”和“后来完成了什么”能够关联起来。
-
-handoff 中的下一步仍是历史内容，是否执行要结合当前授权和现场状态判断。完整流程见[zcode 工作交接指导](https://github.com/oceanbase/powercontext/blob/master/integrations/zcode/plugins/powercontext/skills/powercontext-project-context/references/work-handoff.md)。
-
-## 实际接入中值得先检查的几件事
-
-### 安装通过后仍要确认会话加载
-
-`doctor` 通过不等于当前 zcode 进程已加载新插件。windows 关闭窗口可能只隐藏到托盘，安装后要完全退出再打开，并在新任务中检查真实 mcp 调用。
-
-插件目录也必须能被运行桌面版的 windows 用户读取。目录权限问题可能表现为 `plugin_manifest_not_found`，应使用桌面版账户检查实际 manifest 路径。
-
-### 修改地址要同步 hook 和 mcp
-
-zcode 插件安装时保存 server url，hook 与 mcp 使用同一个连接目标。需要更换地址时重新执行 setup：
-
-```powershell
-powercontext setup zcode --source $pcrepo --server-url &#39;https://memory.example.com&#39;
-```
-
-上面的域名是示例地址，需要替换为自己的部署。仅在终端修改 `powercontext_zcode_server_url`，不能据此认为已安装 mcp 的地址也改变了。修改后还需要重新启动 zcode。
-
-### server 恢复后要单独验证 mcp 会话
-
-在官方 windows 桌面版 3.14.3 的断服测试中，普通对话仍能继续。server 重启后，同一任务的一次原生 mcp 请求却返回 `session not found`；保持程序运行并新建任务后，原生调用恢复成功。
-
-server 恢复监听后，还应实际调用一次只读工具检查当前任务。这个测试支持的恢复办法是新建任务，不能据此声称原任务已经自动重连。
-
-### 采集和后台生成需要单独控制
-
-在不应采集当前输入时，可以在启动 zcode 的终端设置：
-
-```powershell
-$env:powercontext_zcode_capture_prompts = &#39;false&#39;
-```
-
-之后从同一环境重新启动 zcode。插件默认不采集疑似包含秘密的提示词，但使用时仍应避免把凭据写入对话和项目记忆。
-
-可选的 stop 边界处理默认关闭。普通定时处理已经满足上面的演示；开启边界处理可能触发 generation 和模型费用，也不能保证生成条目。若写请求的结果未知，插件会保留未知状态并暂停相应自动重试，恢复时先检查 server 状态。
-
-## 开源 cli 和远端连接
-
-使用开源 cli 时，先按 [zcode 仓库](https://github.com/zai-org/zcode)的说明完成构建，再把入口提供给安装器：
-
-```powershell
-$env:zcode_cli_bin = &#39;c:\work\zcode\apps\zcode-cli\packages\cli\dist\zcode.cjs&#39;
-powercontext setup zcode --source $pcrepo --server-url &#39;http://127.0.0.1:8000&#39;
-powercontext doctor zcode
-```
-
-模型配置完成后，cli 也可以运行普通项目提示词。路径和工作目录按实际环境替换：
-
-```powershell
-node $env:zcode_cli_bin --cwd &#39;c:\work\my-project&#39; --mode plan --no-color `
-  --prompt &#39;这个项目以后采用先规划、多个 worker 实施、多个 review 检查的工作方式。请简要解释。&#39;
-```
-
-开源 cli 0.16.9 已完成真实模型下的采集、定时生成和全新会话召回。仓库还提供[可重复 cli 验收](https://github.com/oceanbase/powercontext/tree/master/integrations/zcode/acceptance)与 [skill 行为评测](https://github.com/oceanbase/powercontext/tree/master/evaluation/zcode_guidance)：前者核对宿主和 server 链路，后者检查普通编码、空搜索、写入失败和旧版本批准等行为。ci 中的可控模型结果与外部真实模型验收分别记录。
-
-远端 server 可以让不同机器上的客户端访问同一套项目上下文。已有的开源 cli 实测采用 ssh 端口转发、caddy https、私有 ca 与 bearer 鉴权：未鉴权请求被拒绝，鉴权请求和原生 mcp 成功，普通提示词也在远端 scope 中形成了可读 source。客户端保持证书校验，通过 `node_extra_ca_certs` 提供 node 所需的私有 ca 信任。
-
-这条路径验证的是经 ssh 转发的跨机器 https。远端监听端口的直接 https 接入仍需另行验收；部署说明见[连接远程 server](https://github.com/oceanbase/powercontext/blob/master/docs/zh/docs/operate/connect-remote-server.md)。
-
-## 验证完整旅程，而不只是插件
-
-zcode 继续负责当前任务，powercontext 为项目知识和工作交接提供独立的保存与读取路径。接入后的第一项实用检查，就是在普通对话里说明一条长期约束，确认它成为带来源的 memory，再让全新任务读到它。
-
-跑通之后，可以逐步把项目决策、协作偏好和交接里程碑放到合适的 scope 中。每次保存和召回都有对应记录，后续任务就能沿着这些证据继续推进工作。
-
-记忆集成最有说服力的地方，是让同一项工作真正跨过它想连接的边界：从一次对话，走到下一次对话。
-"><div class="featured-note"><div class="featured-copy"><p class="eyebrow">FEATURED NOTE <span aria-hidden="true">↗</span></p><div class="note-meta"><span class="topic">Agent memory</span><span class="meta-separator">/</span><span>13 min read</span></div><h3><a href="/posts/memory-across-sessions/">An agent&#39;s memory should outlive its session</a></h3><p>A practical account of connecting ZCode to PowerContext: Windows setup, automatic memory, fresh-session recall, handoffs, and troubleshooting.</p><a class="read-link" href="/posts/memory-across-sessions/">Read the note <span aria-hidden="true">↗</span></a><time class="featured-date mono" datetime="2026-10-17">17 Oct 2026</time></div><div class="memory-illustration" aria-hidden="true"><span class="diagram-label mono">CONTEXT / ACROSS SESSIONS</span><div class="session-box"><span class="mono">SESSION A</span><span class="session-lines"><i></i><i></i><i></i></span></div><div class="diagram-flow"><span>↓</span><div class="memory-box"><span class="memory-glyph">≋</span><span>Memory</span><small class="mono">PERSIST · RETRIEVE</small></div><span>↓</span></div><div class="session-box second"><span class="mono">SESSION B</span><span class="session-lines"><i></i><i></i><i></i></span></div><span class="diagram-bottom mono">A NEW CONVERSATION.<br>A CONTINUING THREAD.</span></div></div></article><article class="note-item" data-topic-name="Privacy computing" data-search="keeping navigation state encrypted across control cycles an experiment in continuous encrypted navigation: ckks, a polynomial gru, persistent ciphertext state, and a 2 hz closed loop. privacy computing 
+我希望以后再打开一个新任务时，可以少说一遍“我先给你介绍一下这个项目”，更快地回到“我们接着上次的工作往下做”。
+"><div class="featured-note"><div class="featured-copy"><p class="eyebrow">FEATURED NOTE <span aria-hidden="true">↗</span></p><div class="note-meta"><span class="topic">Agent memory</span><span class="meta-separator">/</span><span>10 min read</span></div><h3><a href="/posts/memory-across-sessions/">A new conversation shouldn&#39;t mean starting over</a></h3><p>After days on a project, a new conversation can mean explaining it all again. My ZCode integration with PowerContext explores how decisions, conventions, and progress can carry into the next task.</p><a class="read-link" href="/posts/memory-across-sessions/">Read the note <span aria-hidden="true">↗</span></a><time class="featured-date mono" datetime="2026-10-17">17 Oct 2026</time></div><div class="memory-illustration" aria-hidden="true"><span class="diagram-label mono">CONTEXT / ACROSS SESSIONS</span><div class="session-box"><span class="mono">SESSION A</span><span class="session-lines"><i></i><i></i><i></i></span></div><div class="diagram-flow"><span>↓</span><div class="memory-box"><span class="memory-glyph">≋</span><span>Memory</span><small class="mono">PERSIST · RETRIEVE</small></div><span>↓</span></div><div class="session-box second"><span class="mono">SESSION B</span><span class="session-lines"><i></i><i></i><i></i></span></div><span class="diagram-bottom mono">A NEW CONVERSATION.<br>A CONTINUING THREAD.</span></div></div></article><article class="note-item" data-topic-name="Privacy computing" data-search="keeping navigation state encrypted across control cycles an experiment in continuous encrypted navigation: ckks, a polynomial gru, persistent ciphertext state, and a 2 hz closed loop. privacy computing 
 moving a navigation model to a server can expose more than a map. laser observations, a goal direction, and the state accumulated along a route can all reveal information about the robot&#39;s surroundings. keeping those inputs encrypted turns an ordinary prediction into a computation that needs to keep going across control cycles.
 
 this experiment is about local navigation: predict linear and angular velocity for the next control period from laser readings, a relative goal, and the action currently being held. the part i wanted to understand was whether a policy with memory could run continuously while its hidden state stayed encrypted.

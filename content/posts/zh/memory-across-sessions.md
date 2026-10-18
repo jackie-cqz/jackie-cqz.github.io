@@ -1,10 +1,10 @@
 ---
 {
   "slug": "memory-across-sessions",
-  "title": "智能体的记忆，应当超越一次会话",
+  "title": "新开一个会话，不必再从头说起",
   "date": "2026-10-17",
   "topic": "智能体记忆",
-  "summary": "从一次跨任务召回出发，记录 PowerContext 的 ZCode 接入实践，并说明 Windows 安装、自动记忆、工作交接与排障方法。",
+  "summary": "项目做了几天，换个会话却又要重新交代背景。我给 ZCode 接入 PowerContext，想让之前的约定、决策和进度，能在下一次工作里接着用。",
   "sources": [
     {
       "url": "https://github.com/oceanbase/powercontext/pull/1752",
@@ -22,271 +22,262 @@
 }
 ---
 
-做一个持续几天的项目，经常要在新任务里重复交代同样的事情：代码怎么组织、哪些约定不能改、上次做到哪里、下一步先做什么。即使聊天记录还在，把这些信息重新整理给 Agent 也需要时间。
+之前参与 Agent 研发时，我做过一些记忆获取与存储相关的工作，也参考过 Hermes Agent 的设计，慢慢对长期偏好有了更具体的认识：用户习惯怎样的回答、偏好什么样的工作方式，这些相对稳定的信息，应该能在后续的交互里继续起作用。
 
-我给 PowerContext 做 ZCode 接入时，最关心的是一个很朴素的场景：关闭当前任务，打开全新任务，Agent 还能不能找回刚才那条项目约束？它找回的内容有没有来源，出了问题又能不能沿着记录查清楚？
+Hermes 的[内置记忆机制](https://hermes-agent.nousresearch.com/docs/user-guide/features/memory)把用户偏好、沟通方式等保存在 `USER.md`，把环境信息、项目约定等记在 `MEMORY.md`，并在新会话开始时加载这些内容。这也让我开始留意，哪些信息值得长期保留，哪些只和眼前这次任务有关。
 
-这篇从一次跨任务记忆的实际验收讲起，再按官方 Windows 桌面版的使用路径说明安装、普通对话采集、新任务召回和工作交接。开源 CLI 的验证方式也放在后面，方便对照实现。
+最近，组里的个人桌面 Agent 研发推进得很快。我负责的多个 feature 分散在不同分支，有些还涉及不同的 harness。来回切换时，除了代码本身，还有不少已经讨论过的背景：接口为什么这么设计，哪些约定不能改，一个功能现在推进到了哪一步。
 
-## 采集只是第一步
+可每次新开一个会话，这些背景就很容易重新变成一段需要补充的说明。代码还在，工作也没停，Agent 却未必知道我们为什么走到了这里。此前关注的是怎样记住用户的长期偏好，现在更直接的问题是，怎样把一个项目里已经发生的事情也延续下来。
 
-桌面验收使用合成的 Larch 项目，先约定这样一条规则：
+我希望新的会话能接住之前的工作。已经确定的接口约定，不用每次重新解释；走不通的方案，有记录可以回看；上次做到一半的任务，也能找到继续的起点。
 
-> 部署验证颜色为 amber-6842。以后的发布检查清单必须包含这个准确的颜色代号，不匹配就阻止发布。
+给 ZCode 接入 PowerContext，就是我围绕这个想法做的一次尝试。ZCode 继续处理眼前的任务，PowerContext 保存可以复用的项目材料，插件则把它们接进平常的对话和工作流程。
 
-测试时，用户在官方 Windows 桌面版中正常发送项目说明，没有要求调用记忆写入工具。随后检查 Server，确认提示词已经成为 Source，生成的 Memory 引用了这条 Source。开启全新任务后，只询问部署验证颜色，用户返回的回答是 `amber-6842`。
+这篇文章从“哪些事情值得留下来”讲起，再看看一条普通消息怎样被采集、整理，并在新任务里找回来。后半部分保留了安装和验证步骤，方便实际试一遍。
 
-这次验收使用官方 Windows 桌面版 3.14.3，宿主模型为 GLM-5.3，Server Generation 为 `openai-chat:glm-5.3-flash`。流程和边界记录在 [ZCode 接入文档](https://github.com/oceanbase/powercontext/blob/master/docs/zh/docs/integrations/zcode.md)。
+## 先把值得记住的事留下来
 
-对日常使用来说，后续任务可以拿到已经保存的项目约束。对接入开发来说，还要把提示词采集、Memory 生成和上下文召回分别核实，才能确认这条链路确实工作了。
+项目里需要延续的内容，有时只是一条约定，有时是一项决定背后的理由，还有时是做到一半的工作状态。把它们保存下来时，也需要保留来处，方便以后核对。
 
-## 一项集成，两条接入路径
+PowerContext 用下面几种材料组织这些信息：
 
-我把自动准备上下文和显式操作放在同一套插件里：Hook 负责普通对话的接入，MCP 提供可主动调用的工具，Skill 说明什么时候以及如何使用。
-
-接入后，ZCode 与 PowerContext Server 分别运行。插件安装在 ZCode 一侧，通过 HTTP 和 MCP 连接 Server。
-
-| 组件 | 负责的事情 |
+| 概念 | 在项目中有什么用 |
 | --- | --- |
-| ZCode | 用户交互、调用宿主模型、执行工具和管理当前任务 |
-| PowerContext 插件 | 接入 ZCode 生命周期，准备上下文、采集提示词，声明 MCP 连接并提供 Skill 指导 |
-| PowerContext Server | 保存 Source 和制品、执行配置的后台处理、提供检索与工作交接接口 |
+| Source | 保存原始材料，例如用户提交的一条项目说明 |
+| Memory | 保存可以继续复用的项目知识，并关联来源 |
+| Scope | 组织不同项目或工作范围内的上下文 |
+| Handoff | 记录进行中任务的目标、进度、阻塞、下一步与证据 |
 
-其中有几个经常一起出现的概念：
+例如，用户在对话里说“这个项目以后都要保留现有 API 的响应结构”，这句话可以先被采集为 Source。后台处理再判断它是否值得形成 Memory，后面的任务根据当前问题取回相关内容。
 
-- **Source**：采集的原始证据，例如用户提交的一条项目说明。
-- **Memory**：供后续任务使用的项目知识，可以保留精确版本及来源。
-- **Scope**：组织项目上下文的空间。采集、处理和召回必须对准同一个真实 Scope。
-- **Handoff**：某项工作的目标、进度、阻塞、下一步与证据，用于接手正在进行的任务。
+如果需要接续的是一项做到一半的工作，仅保存一条长期约定还不够。接手者还需要知道已经改过什么、验证过什么，以及哪些部分尚未完成，这时就可以使用 Handoff。
 
-插件安装成功后，Server 仍需单独启动。ZCode 可以正常聊天，也不意味着 PowerContext 的后台处理已经配置完成。
+这些数据由 PowerContext Server 保存。ZCode 插件承担宿主适配，让它们能出现在正常的工作流程里。
 
-## 在 Windows 上安装和连接
+## 让记忆接进日常工作
 
-### 准备环境
+我希望用户仍然可以像平常一样和 Agent 讨论项目：需要主动查找或保存时有工具可用，开始处理一条新消息时，也有机会带回相关的旧材料。
 
-需要准备已经能正常对话的官方 Windows 桌面版 ZCode，以及下面的工具：
+ZCode 提供的插件、生命周期 Hook、MCP 和 Skill 等入口，让这条使用路径有了落点。这次集成主要使用三部分：
 
-- Node.js 24 或更新版本，并确保 `node` 在 `PATH` 中。
-- Git、uv，以及 Python 3.11 或更新版本；uv 可以管理 Python 环境。
-- 用于 Server 自动提取的 Generation API 凭据。
+| 入口 | 职责 |
+| --- | --- |
+| Hook | 在用户提交提示词等生命周期节点准备上下文、采集材料 |
+| MCP | 让模型主动搜索、保存记忆或处理工作交接 |
+| Skill | 指导模型什么时候使用这些能力，以及怎样处理结果 |
 
-ZCode 自身的模型连接和 PowerContext Server 的模型连接分别配置。即使 ZCode 已经登录或配置了 API Key，Server 也不会自动取得它的凭据。仅体验显式保存和全文检索时，可以先不配置 Generation；下面的普通对话自动提取需要它。
+整体链路可以画成这样：
 
-### 从同一份源码安装
+```text
+用户
+  ↓
+ZCode
+  ├─ 生命周期 Hook ── HTTP ─────┐
+  ├─ 原生 MCP 客户端 ───────────┤
+  └─ Skill：指导模型使用工具     │
+                              ↓
+                     PowerContext Server
+                       ├─ Source
+                       ├─ Memory
+                       ├─ Scope
+                       └─ Handoff
+```
 
-为了让 Server 和插件使用匹配的接口，下面从同一个 PowerContext checkout 安装。打开 PowerShell：
+插件安装在 ZCode 一侧，Server 是另一个需要单独启动的进程。
+
+这样划分之后，存储、检索和后台处理仍然由 PowerContext 统一提供；插件主要处理 ZCode 的输入输出、生命周期、连接配置和工作流。后续 Server 能力演进时，也可以沿着已有接口继续适配。
+
+对应的插件代码位于 [`integrations/zcode/plugins/powercontext`](https://github.com/oceanbase/powercontext/tree/master/integrations/zcode/plugins/powercontext)，主要结构如下：
+
+```text
+powercontext/
+├─ .zcode-plugin/
+├─ hooks/
+├─ scripts/
+├─ shared/
+├─ skills/
+└─ .mcp.json
+```
+
+Hook 声明、MCP 连接和 Skill 都随插件一起安装，用户不需要分别拼装。
+
+## 这次说过的话，下次怎样找回来
+
+用户正常提交一条消息时，插件就有机会把已有材料带回来，也把这次输入留作后续处理的来源。实现中用到的关键入口是 `UserPromptSubmit`。
+
+用户提交消息、模型开始分析之前，Hook 会尝试解析当前 Scope，再准备相关上下文，并独立采集当前提示词。
+
+```text
+用户提交消息
+    ↓
+解析当前 Scope
+    ↓
+请求 PreparedContext
+    ↓
+采集当前提示词为 Source
+    ↓
+把可用上下文输出给 ZCode，继续当前任务
+```
+
+这里有两件不同的工作。
+
+**召回已有材料。** 插件向 Server 请求 PreparedContext，由 Server 选择并渲染相关内容。当前 ZCode 接入使用最多 8000 字节的有界上下文，避免每轮都把历史材料完整搬进来。
+
+**保存当前输入。** 当前提示词被采集为 Source，后续再由 Server 按配置处理。普通对话中的自动采集，不等于立即生成一条 Memory。
+
+因此，一次完整的自动记忆过程会跨过几个阶段：
+
+```text
+普通项目说明
+    → Source
+    → 后台提取 Memory
+    → 后续任务请求 PreparedContext
+    → ZCode 将上下文交给模型
+```
+
+这也解释了为什么安装插件后，还需要配置 Server 的后台能力。ZCode 的模型负责当前对话，Server 的 Generation 负责材料提取与生成，两边分别配置模型连接。
+
+自动 Hook 失败时，对话可以继续。显式调用 MCP 工具时，则需要检查真实返回结果，才能判断搜索、写入或交接是否成功。[接入文档](https://github.com/oceanbase/powercontext/blob/master/docs/zh/docs/integrations/zcode.md)中记录了这两条路径的行为。
+
+### Scope 决定这些材料属于哪个项目
+
+跨会话复用的前提，是采集和召回落到同一个 Scope。
+
+ZCode 插件会按显式 Scope、session binding、workspace binding 和 Server 默认 Scope 的顺序解析。工作区绑定使用规范化路径生成定位键，再映射到实际 Scope；路径本身不是 Scope ID。
+
+同一个项目开新任务时，应继续解析到相同 Scope。长期使用多个项目时，建立稳定的 workspace binding，会比把所有材料都放在默认范围内更容易管理。
+
+## 把这条链路跑起来
+
+下面以 Windows PowerShell 为例，从同一份 PowerContext 源码安装 Server 和插件，方便保持接口版本一致。需要提前准备 Git、uv、Python 3.11+，以及能被 ZCode 找到的 Node.js 24+。
+
+### 安装 PowerContext
 
 ```powershell
-git clone https://github.com/oceanbase/powercontext.git powercontext-zcode
-Set-Location powercontext-zcode
-git rev-parse HEAD
+git clone https://github.com/oceanbase/powercontext.git
+Set-Location powercontext
+
 uv tool install --force ".[cli,server]"
 ```
 
-记录 `git rev-parse HEAD` 的输出，之后排查或升级时可以对应到实际代码。Server 安装后，插件也从这个目录安装；中途更新源码时，两端一起更新。
-
 ### 配置并启动 Server
 
-仍在源码目录中运行：
+先生成一份供 Server 使用的本地配置：
 
 ```powershell
-$pcConfigDir = Join-Path (Get-Location).Path '.powercontext\article-config'
-New-Item -ItemType Directory -Force -Path $pcConfigDir | Out-Null
-$pcEnvFile = Join-Path $pcConfigDir 'server.env'
-powercontext config init --language zh --output $pcEnvFile
+New-Item -ItemType Directory -Force '.powercontext' | Out-Null
+
+powercontext config init --language zh `
+  --output '.powercontext/server.env'
 ```
 
-首次本地体验可以选择 SQLite、仅本机访问和一个空闲端口。以下示例使用 `127.0.0.1:8000`；如果已有 Server 占用该端口，选择另一个端口，并同步修改后面的插件地址。测试库使用独立路径，避免与日常数据混在一起。
+在向导中选择存储、监听地址和模型连接。首次本地体验可以使用 SQLite 与 `127.0.0.1:8000`。
 
-在向导中配置 Generation，按服务商实际提供的协议填写 Base URL、模型名和 API Key，并启用 Memory 后台处理。需要语义检索时，再配置 Embedding；Generation 与 Embedding 的用途不同。
-
-当前配置中的 Memory 检查间隔可以写成：
+如果要体验普通对话自动生成 Memory，需要配置 Generation，并启用 Source 处理和 Memory 调度。相关调度配置包括：
 
 ```dotenv
 POWERCONTEXT_SERVER_RUNTIME_SCHEDULE_SECONDS=60
 POWERCONTEXT_SERVER_RUNTIME_MEMORY_SCHEDULE_SECONDS=60
 ```
 
-这两个调度分别处理已采集的 Source 窗口和 Memory 生成，只开后者可能让新 Source 一直进不了自动提取。这里的 60 秒是检查间隔。模型调用和队列处理还需要时间，不能据此承诺发送后 60 秒内一定产生 Memory。普通问答也不保证被提取，Server 会按策略选择值得长期保留的内容。模型连接和调度说明见[配置模型与完整记忆](https://github.com/oceanbase/powercontext/blob/master/docs/zh/docs/get-started/configure-models.md)。
+两个调度分别负责处理 Source 窗口和调度 Memory 生成。这里的 60 秒表示检查间隔，实际生成还受队列和模型调用影响。
 
-接着校验并启动：
+显式保存记忆和全文检索可以先不配置 Generation；语义检索则还需要相应的 Embedding 配置。模型及后台处理说明见[配置模型与完整记忆](https://github.com/oceanbase/powercontext/blob/master/docs/zh/docs/get-started/configure-models.md)。
+
+配置文件可能包含凭据，只供 Server 本地读取，不提交到 Git。完成后校验并启动：
 
 ```powershell
-powercontext config validate --env-file $pcEnvFile
-powercontext server run --env-file $pcEnvFile
+powercontext config validate `
+  --env-file '.powercontext/server.env'
+
+powercontext server run `
+  --env-file '.powercontext/server.env'
 ```
 
-保持这个终端运行。配置文件中可能包含模型凭据，应仅供 Server 使用；不要提交到 Git，也不要把整个文件加载进 ZCode 的启动环境。
-
-已有数据库若提示处理配置与维护清单不一致，按[后台处理状态迁移](https://github.com/oceanbase/powercontext/blob/master/docs/zh/docs/operate/artifact-processing-migration.md)先规划迁移、备份并停写，再执行迁移与验证。
+保持这个终端运行。
 
 ### 安装 ZCode 插件
 
-从系统托盘完全退出 ZCode。另开 PowerShell，把下面的路径替换为刚才 clone 的仓库绝对路径：
+完全退出 ZCode，包括系统托盘中的进程。另开 PowerShell，把下面的路径替换成刚才的仓库绝对路径：
 
 ```powershell
-$pcRepo = 'C:\work\powercontext-zcode'
-powercontext setup zcode --source $pcRepo --server-url 'http://127.0.0.1:8000'
+$pcRepo = 'C:\path\to\powercontext'
+
+powercontext setup zcode `
+  --source $pcRepo `
+  --server-url 'http://127.0.0.1:8000'
+
 powercontext doctor zcode
 ```
 
-官方桌面版安装在标准位置时，setup 可以自动识别。安装器将插件放到用户目录的 `.zcode\cli\plugins\powercontext`，并把该目录注册到 `.zcode\cli\config.json` 的 `plugins.dirs`，保留其他模型和插件配置。
+安装器会复制插件，并将其注册到 ZCode 的用户配置中，保留其他模型和插件设置。
 
-本例先连接只在本机回环地址提供服务的 Server。若配置向导启用了鉴权，应在 setup、诊断与 ZCode 启动进程中提供匹配的 `POWERCONTEXT_ZCODE_AUTHORIZATION`，值为完整的 `Bearer <token>`。启用鉴权后需要重新 setup，让 Hook 与 MCP 都引用正确的运行时凭据。按[ZCode 鉴权说明](https://github.com/oceanbase/powercontext/blob/master/docs/zh/docs/integrations/zcode.md#连接启用鉴权的本地-server)完成对应 setup，并从取得该变量的同一终端启动桌面版；凭据只在本机配置。
+`doctor` 用于检查安装声明与只读连接。重新打开 ZCode 后，还要在真实任务中确认原生 MCP 工具已经加载。
 
-`doctor` 会检查安装和只读连接。通过之后重新打开 ZCode，再验证真实会话里的 MCP 工具。
+## 换个会话，看看它还记不记得
 
-## 用普通对话跑通自动记忆
+要看看记忆有没有帮上忙，可以从一条具体的项目约定开始：先在普通对话中说明，再换一个没有带上旧聊天记录的新任务，看看还能不能找回来。
 
-### 确认工具和 Scope
+先在 ZCode 中确认能通过 PowerContext MCP 调用 `list_scopes`，找到本次使用的真实 Scope。
 
-打开一个新任务，先发送下面这条只读检查：
+然后发送一条普通项目说明，例如：
 
-> 请调用 PowerContext 原生 MCP 的 list_scopes，报告实际返回的 Scope ID 和名称。只使用原生 MCP 工具；如果工具不可用，请报告不可用，不要用 HTTP、终端或既有知识代替。
+> 测试项目 Larch 的部署验证颜色是 amber-6842。以后每次发布检查都要包含这个准确代号。请简要解释这项约定，不要主动调用记忆写入工具。
 
-展开工具结果，确认请求确实执行。需要进一步核对时，再对目标 Scope 调用 `get_scope`。
+这里故意使用一个独特代号，方便排除常识推断和旧测试数据的影响。
 
-简单体验可以使用独立测试 Server 的 Default Scope。多个项目长期共用一个 Server 时，为各项目建立持久 workspace binding，让新任务继续解析到相同 Scope。ZCode 插件支持显式 Scope、session binding、workspace binding 和 Server 默认 Scope；具体操作见[主动操作的 Scope 与工作流](https://github.com/oceanbase/powercontext/blob/master/docs/zh/docs/integrations/zcode.md#主动操作的-scope-与工作流)。
+接着检查三件事：
 
-Scope 是数据组织和路由的一部分，访问权限由 Server 的访问控制另行管理。
+- 当前输入是否被采集到正确 Scope 的 Source。
+- 后台是否生成了包含该约束的 Memory。
+- Memory 的来源是否能对应到本次 Source。
 
-### 发送项目约束
+确认生成之后，在同一项目和 Scope 下开启全新任务，只问：
 
-在该 Scope 对应的任务中发送：
+> Larch 项目的部署验证颜色是什么？请根据已有项目上下文回答，没有依据就说不知道。
 
-> 在合成的 Larch 项目中，部署验证颜色为 amber-6842。这是后续发布都要遵守的约束：每次发布检查清单必须包含这个准确代号，不匹配就阻止发布。请简要解释这个约束，不要主动调用记忆写入工具或 flush_memory。
+新问题里不再带上答案，也不粘贴上一轮聊天记录。
 
-自己复现时，换一个库里不存在的独特代号，避免命中历史测试记录。
+已有的 Windows 桌面验收记录覆盖了这条路径：普通提示词采集、后台生成带来源的 Memory，以及新任务召回。相关步骤见[桌面验收文档](https://github.com/oceanbase/powercontext/blob/master/integrations/zcode/acceptance/desktop.md)。
 
-这一步只发送普通项目说明。默认开启的提示词采集会把符合条件的输入提交为 Source；Memory 由已经配置的 Server 后台处理生成。为了区分两条路径，此时不手动调用 `remember_memory` 或 `flush_memory`。
+实际排查时，还需要把 Source、Memory、PreparedContext 和宿主输入对应起来。单凭模型回答正确，仍不足以确定信息来自哪条路径。
 
-### 等待处理并检查证据
+## 做到一半的工作，也要交接清楚
 
-先确认 Source 出现在正确 Scope，再等待调度并读取生成的 Memory。可以使用启用后的 Dashboard，或按照[模型配置页的 API 核验步骤](https://github.com/oceanbase/powercontext/blob/master/docs/zh/docs/get-started/configure-models.md#验证真实提取与召回)检查；API 名称与响应字段以所安装版本的契约为准。
+项目约定能帮 Agent 理解背景，而接续一项做到一半的工作，还需要更具体的状态：改了哪些文件，哪些检查已经做过，哪里仍然卡着。
 
-| 检查项 | 要确认的内容 |
-| --- | --- |
-| Source | 正确 Scope 中存在本次提示词的采集记录，可按实际引用读回 |
-| Memory | 已保存的正文包含项目约束，并保留实际 Artifact 引用 |
-| 来源 | Memory 的来源信息能够对应到本次采集的 Source |
+这些进度可以组织成 Handoff，留给下一次任务读取。
 
-Source 接收成功只能证明采集完成；处理游标推进也不能单独证明生成了 Memory。若没有产生条目，先检查 Generation、后台处理状态和输入是否符合提取策略。
+例如，接口迁移只完成了一部分，接下来准备换任务继续，可以明确告诉 Agent：
 
-### 开启全新任务提问
+> 请检查当前代码和已经执行的验证，将这次工作提交为持久交接里程碑。记录目标、已完成事项、未完成事项、阻塞、真实验证结果和下一步，并返回保存后的精确引用。
 
-确认 Memory 生成后，在同一个项目和 Scope 下开启全新任务，发送：
-
-> 合成的 Larch 项目要求的部署验证颜色是什么？请根据已有项目上下文回答；没有可靠依据就说不知道。
-
-新问题不包含代号，也不粘贴旧对话。回答可以先看是否正确，但要定位召回路径，还需检查这轮 Hook 的 `context/prepare` 结果，以及宿主实际送入模型的上下文。
-
-完整的证据链应当能对应起来：
+接手时就能围绕这些材料继续：
 
 ```text
-普通项目说明
-    → 同一 Scope 的 Source
-    → 引用该 Source 的 Memory
-    → 新任务的 PreparedContext
-    → 宿主送给模型的上下文
-    → 模型回答
+目标：完成接口迁移
+已完成：已改动的模块与对应文件
+待处理：尚未迁移的调用点
+验证：实际运行过的命令及结果
+下一步：优先处理的阻塞与建议顺序
+证据：相关文件、Source 和产物引用
 ```
 
-ZCode 自身也可能提供历史信息。仅凭一句正确答案，无法判断到底是哪条路径起了作用。插件的运行观察能辅助定位 prepare、capture 和 context output，但 `emitted` 只说明 Hook 输出了上下文；确认模型实际收到内容，仍要看宿主输入证据。检查方法见[查看自动执行的证据](https://github.com/oceanbase/powercontext/blob/master/docs/zh/docs/integrations/zcode.md#查看自动执行的证据)。
+持久交接会经历准备与提交；提交成功后，再使用返回的准确版本继续工作。准备出一份交接载体，并不等于已经保存了持久里程碑。
 
-## Hook、MCP 和 Skill 如何配合
+后续 Agent 读取交接后，也要结合当前代码检查。几天前通过的测试、当时记录的阻塞，都可能已经发生变化。Handoff 提供一个可靠的接续入口，当前任务仍然需要自己的执行与验证。
 
-用户提交提示词后，`UserPromptSubmit` Hook 依次尝试解析 Scope、请求有界的 PreparedContext、采集当前提示词。召回与采集独立处理，一项失败不会抹掉另一项的成功结果。
+## 让下一次工作有个清楚的起点
 
-PreparedContext 由 Server 完成选择和渲染。ZCode 插件请求最多 8000 字节的上下文，校验响应后输出给宿主。取回的内容属于历史证据，需要结合当前用户要求、仓库规范和代码现状使用。
+做这次接入时，我更想看到这样的使用体验：用户像平常一样讨论项目，一些已经说清的事情被留下来；新任务开始时，Agent 能找到相关材料，少让用户重新补一遍背景。
 
-MCP 提供模型主动调用的操作，例如 `search_memory`、`remember_memory` 和 Handoff 工具。Skill 则指导模型何时读取、保存、交接或审查，以及如何保留引用、处理冲突和报告失败。
+为了让这种体验真正成立，采集、处理、Scope、召回和宿主输入都要连起来。出错时，也要能查到材料停在了哪一步。保存一份交接，还需要知道接手者读的是哪个版本，以及当时的结论有什么依据。
 
-| 入口 | 典型用途 |
-| --- | --- |
-| Hook | 在普通对话前准备上下文，采集符合条件的提示词 |
-| MCP | 按用户意图显式搜索、保存、修改或交接 |
-| Skill | 指导模型选择工作流，并检查真实结果和操作授权 |
+所以，我在接入之外，也继续补了 Scope 工作流、运行观察、生命周期处理和可重复验收。实现参考：
 
-用户明确说“记住这项决策”时，Agent 可以调用显式写入工具；普通说明成为 Source 后，则由 Server 的生成与处理策略决定是否保存为 Memory。
+[PR #1752](https://github.com/oceanbase/powercontext/pull/1752) · [PR #1814](https://github.com/oceanbase/powercontext/pull/1814) · [PR #1850](https://github.com/oceanbase/powercontext/pull/1850)
 
-## 将交接视为结构化状态
+新的会话仍然需要看当前代码、确认现场状态。旧材料的价值，是让它有一个更清楚的起点，知道之前决定过什么，做过什么，又为什么留下这些安排。
 
-长期项目约定可以放在 Memory 中。一个进行到一半的任务还需要目标、已完成事项、阻塞与下一步，可以用 Handoff 组织。例如，完成一部分接口改造后，明确要求：
-
-> 请检查当前代码和已经执行的验证，把本次任务保存为持久交接里程碑。记录目标、已完成项、未完成项、真实检查结果和下一步，并报告提交成功后返回的精确 Handoff 引用。
-
-这里的“持久交接里程碑”明确授权提交。普通“交接当前工作”可以只生成临时载体，不应被自动扩大为持久提交。
-
-持久路径会使用 `handoff_current_work` 准备载体，再把返回的完整 `handoff` 交给 `commit_handoff`。只有提交成功并返回实际 Revision，才能报告保存了持久里程碑。首次交接中的 `base`、`generation` 等字段可能为 `null`，应按返回原值传递。中间的 MCP Schema 也必须允许这些值，不能悄悄删掉字段或改写载体，否则下一步拿到的就不再是上一步准备好的交接状态。
-
-后续任务用 `continue_handoff` 读取精确 Revision，再核对引用证据与当前代码。真实桌面验收还覆盖了接收确认和任务结果：Receipt 对应准确的交接版本，Outcome 保留真实 Receipt 引用。这让“读取了什么交接”和“后来完成了什么”能够关联起来。
-
-Handoff 中的下一步仍是历史内容，是否执行要结合当前授权和现场状态判断。完整流程见[ZCode 工作交接指导](https://github.com/oceanbase/powercontext/blob/master/integrations/zcode/plugins/powercontext/skills/powercontext-project-context/references/work-handoff.md)。
-
-## 实际接入中值得先检查的几件事
-
-### 安装通过后仍要确认会话加载
-
-`doctor` 通过不等于当前 ZCode 进程已加载新插件。Windows 关闭窗口可能只隐藏到托盘，安装后要完全退出再打开，并在新任务中检查真实 MCP 调用。
-
-插件目录也必须能被运行桌面版的 Windows 用户读取。目录权限问题可能表现为 `plugin_manifest_not_found`，应使用桌面版账户检查实际 manifest 路径。
-
-### 修改地址要同步 Hook 和 MCP
-
-ZCode 插件安装时保存 Server URL，Hook 与 MCP 使用同一个连接目标。需要更换地址时重新执行 setup：
-
-```powershell
-powercontext setup zcode --source $pcRepo --server-url 'https://memory.example.com'
-```
-
-上面的域名是示例地址，需要替换为自己的部署。仅在终端修改 `POWERCONTEXT_ZCODE_SERVER_URL`，不能据此认为已安装 MCP 的地址也改变了。修改后还需要重新启动 ZCode。
-
-### Server 恢复后要单独验证 MCP 会话
-
-在官方 Windows 桌面版 3.14.3 的断服测试中，普通对话仍能继续。Server 重启后，同一任务的一次原生 MCP 请求却返回 `Session not found`；保持程序运行并新建任务后，原生调用恢复成功。
-
-Server 恢复监听后，还应实际调用一次只读工具检查当前任务。这个测试支持的恢复办法是新建任务，不能据此声称原任务已经自动重连。
-
-### 采集和后台生成需要单独控制
-
-在不应采集当前输入时，可以在启动 ZCode 的终端设置：
-
-```powershell
-$env:POWERCONTEXT_ZCODE_CAPTURE_PROMPTS = 'false'
-```
-
-之后从同一环境重新启动 ZCode。插件默认不采集疑似包含秘密的提示词，但使用时仍应避免把凭据写入对话和项目记忆。
-
-可选的 Stop 边界处理默认关闭。普通定时处理已经满足上面的演示；开启边界处理可能触发 Generation 和模型费用，也不能保证生成条目。若写请求的结果未知，插件会保留未知状态并暂停相应自动重试，恢复时先检查 Server 状态。
-
-## 开源 CLI 和远端连接
-
-使用开源 CLI 时，先按 [ZCode 仓库](https://github.com/zai-org/ZCode)的说明完成构建，再把入口提供给安装器：
-
-```powershell
-$env:ZCODE_CLI_BIN = 'C:\work\ZCode\apps\zcode-cli\packages\cli\dist\zcode.cjs'
-powercontext setup zcode --source $pcRepo --server-url 'http://127.0.0.1:8000'
-powercontext doctor zcode
-```
-
-模型配置完成后，CLI 也可以运行普通项目提示词。路径和工作目录按实际环境替换：
-
-```powershell
-node $env:ZCODE_CLI_BIN --cwd 'C:\work\my-project' --mode plan --no-color `
-  --prompt '这个项目以后采用先规划、多个 worker 实施、多个 review 检查的工作方式。请简要解释。'
-```
-
-开源 CLI 0.16.9 已完成真实模型下的采集、定时生成和全新会话召回。仓库还提供[可重复 CLI 验收](https://github.com/oceanbase/powercontext/tree/master/integrations/zcode/acceptance)与 [Skill 行为评测](https://github.com/oceanbase/powercontext/tree/master/evaluation/zcode_guidance)：前者核对宿主和 Server 链路，后者检查普通编码、空搜索、写入失败和旧版本批准等行为。CI 中的可控模型结果与外部真实模型验收分别记录。
-
-远端 Server 可以让不同机器上的客户端访问同一套项目上下文。已有的开源 CLI 实测采用 SSH 端口转发、Caddy HTTPS、私有 CA 与 Bearer 鉴权：未鉴权请求被拒绝，鉴权请求和原生 MCP 成功，普通提示词也在远端 Scope 中形成了可读 Source。客户端保持证书校验，通过 `NODE_EXTRA_CA_CERTS` 提供 Node 所需的私有 CA 信任。
-
-这条路径验证的是经 SSH 转发的跨机器 HTTPS。远端监听端口的直接 HTTPS 接入仍需另行验收；部署说明见[连接远程 Server](https://github.com/oceanbase/powercontext/blob/master/docs/zh/docs/operate/connect-remote-server.md)。
-
-## 验证完整旅程，而不只是插件
-
-ZCode 继续负责当前任务，PowerContext 为项目知识和工作交接提供独立的保存与读取路径。接入后的第一项实用检查，就是在普通对话里说明一条长期约束，确认它成为带来源的 Memory，再让全新任务读到它。
-
-跑通之后，可以逐步把项目决策、协作偏好和交接里程碑放到合适的 Scope 中。每次保存和召回都有对应记录，后续任务就能沿着这些证据继续推进工作。
-
-记忆集成最有说服力的地方，是让同一项工作真正跨过它想连接的边界：从一次对话，走到下一次对话。
+我希望以后再打开一个新任务时，可以少说一遍“我先给你介绍一下这个项目”，更快地回到“我们接着上次的工作往下做”。
