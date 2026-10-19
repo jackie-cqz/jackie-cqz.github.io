@@ -5,7 +5,7 @@
   "subtitle": "ZCode × PowerContext: integrating memory across sessions",
   "date": "2026-10-17",
   "topic": "Agent memory",
-  "summary": "Starting with a project convention recovered in a fresh conversation, I walk through prompt capture, memory recall, and work handoffs in my ZCode integration with PowerContext.",
+  "summary": "Starting with two automatically generated memories of AgentMeld's working conventions, I walk through prompt capture, memory recall, and work handoffs in my ZCode integration with PowerContext.",
   "sources": [
     {
       "url": "https://github.com/oceanbase/powercontext/pull/1752",
@@ -29,26 +29,33 @@ Recently, our team's work on a personal desktop agent has been moving quickly. T
 
 That gave me a concrete goal when integrating ZCode with PowerContext: could project background we had already settled remain useful in the next task? ZCode handles the work at hand, PowerContext preserves reusable materials, and the plugin connects them to ordinary conversations.
 
-My work focused on the ZCode plugin: hook-based prompt capture and context preparation, native MCP and skill connections, Scope workflows, installation diagnostics, and acceptance checks. I will start with a recall example, then explain those choices and how to try the workflow.
+My work focused on the ZCode plugin: hook-based prompt capture and context preparation, native MCP and skill connections, Scope workflows, installation diagnostics, and acceptance checks. I will start with an actual automatic memory-generation example, then explain those choices and how to check recall in a fresh conversation.
 
-## Start with a convention carried into a new conversation
+## Start with two working conventions from AgentMeld
 
-In acceptance testing, we used a synthetic project called Larch and a distinctive convention: every release must check the deployment verification color `amber-6842`. The code is simply a test marker for following one clear constraint from an ordinary conversation into a later task.
+For this acceptance check, I used my own project, [AgentMeld](https://github.com/jackie-cqz/AgentMeld), a multi-agent collaboration workspace for AI coding teams. I added two habits for future development in an ordinary conversation. The original message was in Chinese:
+
+> AgentMeld 项目以后采用规划、多个 worker 实施、多个 review 的工作方式。这个项目做一点提交一次。
+
+I then verified that automatically generated memory preserved both conventions:
+
+- **Working method**: plan first, have multiple workers implement, then have multiple reviewers review.
+- **Commit habit**: commit after each small piece of work, keeping commits incremental.
 
 :::steps
-Session A · State the convention
-Explain that every Larch release must check `amber-6842`, without explicitly calling a memory-writing tool.
+Session A · Describe working habits
+Describe AgentMeld's collaboration workflow and incremental commit habit in an ordinary conversation.
 ---
-Server · Preserve its source
-The hook captures a Source. Background processing creates Memory linked to that original input.
+Server · Generate memory
+Background processing generates memory. Both the working method and commit habit were verified in the result.
 ---
-Session B · Retrieve the convention
-Ask only for the color in a fresh task in the same Scope. Acceptance feedback reported `amber-6842`; inspect the corresponding recalled material too.
+Fresh session · Check recall
+Next, open a new task in the same Scope. Ask only for the project's working method and commit habit, then inspect recalled material and sources.
 :::
 
-The [ZCode integration guide](https://github.com/oceanbase/powercontext/blob/master/docs/zh/docs/integrations/zcode.md) records this path on official Windows desktop version 3.14.3: capture produced a Source, the generated Memory cited it, and the fresh-session hook reported context ready and emitted. User feedback reported the answer `amber-6842`, although the new question had not supplied that code. The host used GLM-5.3 and Server Generation used `openai-chat:glm-5.3-flash`.
+What I added and confirmed at the time was this automatically generated memory of the two conventions. Both matter in everyday development: how implementation and review are organized, and how frequently changes should be committed. The steps later in this article show how to check their retrieval in a fresh conversation.
 
-It is a small convention, but an ordinary need: something already explained should remain useful later. For the integration, that meant connecting capture, generation, and recall so I could trace how the answer arrived.
+These are the details I want a memory system to preserve: working habits already explained in chat, turned into project material with a source and a way to read it, so the next task can use them.
 
 ## Keep the things worth remembering
 
@@ -63,7 +70,7 @@ PowerContext organizes that information through these kinds of material:
 | Scope | Organizes context for different projects or areas of work |
 | Handoff | Records an ongoing task's objective, progress, blockers, next steps, and evidence |
 
-Suppose a user says, “This project must preserve the existing API response shape.” The statement can first be captured as a Source. Background processing then determines whether it should become Memory, which a later task can retrieve for its current question.
+The AgentMeld description above can first be captured as a Source. Background processing can then extract reusable working conventions and commit habits, which a later task retrieves for its current question.
 
 Continuing unfinished work requires more than a lasting convention. A receiver also needs to know what changed, what was checked, and what remains incomplete. Handoff organizes that information.
 
@@ -235,23 +242,23 @@ To see whether memory helps, start with a specific project convention. Describe 
 
 First confirm that ZCode can call `list_scopes` through PowerContext MCP, and identify the actual Scope used for this test.
 
-Then submit an ordinary project description:
+To follow the AgentMeld example, submit the same project description without additionally asking the model to call a memory-writing tool. In English, it means:
 
-> The deployment verification color for the test project Larch is amber-6842. Every future release check must include this exact code. Briefly explain the convention without explicitly calling a memory-writing tool.
+> Going forward, the AgentMeld project will use planning, implementation by multiple workers, and review by multiple reviewers. Commit after each small piece of work on this project.
 
-A distinctive code helps rule out common knowledge and previous test data.
+This contains two lasting conventions: how to organize collaboration and how frequently to commit changes.
 
 Check three things next:
 
 - The input was captured as a Source in the correct Scope.
-- Background processing generated Memory containing the constraint.
+- Generated Memory preserves both “planning → multiple workers implement → multiple reviewers review” and “incremental commits.”
 - The Memory source information refers back to this Source.
 
 Once generation is confirmed, open a completely new task in the same project and Scope. Ask only:
 
-> What deployment verification color does Larch require? Answer from existing project context; if there is no evidence, say so.
+> What are AgentMeld's working method and commit habit? Answer from existing project context; if there is no evidence, say so.
 
-Do not include the answer or paste the previous conversation into the new question.
+Leave both conventions out of the new question, and do not paste the previous conversation. Inspect that turn's PreparedContext and host input to connect the answer to the material saved here.
 
 Follow the Source, Memory, PreparedContext, and host input records to connect the answer to specific material. Isolated test directories, object references, and inspection steps are documented in the [desktop acceptance guide](https://github.com/oceanbase/powercontext/blob/master/integrations/zcode/acceptance/desktop.md).
 
@@ -282,7 +289,7 @@ A persistent handoff goes through preparation and commit. After a successful com
 
 - Automatic capture saves a Source first. Memory generation depends on background configuration, extraction policy, and processing progress; confirm writes through actual results and readback.
 - Cross-session reuse needs the correct Scope. Decide whether branches should share material according to the work; other harnesses need their own integrations. This article demonstrates ZCode.
-- The acceptance above applies to a particular host version and test environment. A task reading Memory or Handoff still needs to inspect current code and verification state.
+- Check memory generation and fresh-session recall separately. A task reading Memory or Handoff still needs to inspect current code and verification state.
 
 ## Give the next task a clear starting point
 
