@@ -32,7 +32,7 @@
     themeButton.setAttribute('aria-pressed', String(dark));
     themeButton.setAttribute('aria-label', ui.theme(dark));
     themeButton.querySelector('.theme-label').textContent = dark ? ui.light : ui.dark;
-    document.querySelector('meta[name="theme-color"]').content = dark ? '#1b1e1b' : '#f8f7f3';
+    document.querySelector('meta[name="theme-color"]').content = dark ? '#0d1117' : '#ffffff';
   }
   themeButton.addEventListener('click', () => {
     root.dataset.theme = isDark() ? 'light' : 'dark';
