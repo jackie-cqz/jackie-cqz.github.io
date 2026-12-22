@@ -4,6 +4,7 @@
   "title": "HarnessMesh: peer-to-peer delegation for coding agents",
   "date": "2026-12-17",
   "topic": "Developer tools",
+  "featured": true,
   "summary": "A Rust peer-to-peer mesh that lets coding agents discover peers over LAN or Tailscale, delegate work via MCP and ACP, and recover results by request ID without a central server.",
   "sources": [
     {

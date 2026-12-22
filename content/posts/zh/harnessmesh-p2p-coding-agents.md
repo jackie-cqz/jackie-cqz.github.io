@@ -4,6 +4,7 @@
   "title": "HarnessMesh：让编码 Agent 跨电脑点对点协作",
   "date": "2026-12-17",
   "topic": "开发工具",
+  "featured": true,
   "summary": "一个用 Rust 编写的编码 Agent 点对点网络：无需中心服务器，通过局域网或 Tailscale 发现节点，借助 MCP 与 ACP 跨机委派任务并按请求 ID 恢复结果。",
   "sources": [
     {
