@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -44 548 538" role="img" aria-label="Noetix Robotics">
+  <defs>
+    <linearGradient id="noetix-g1" x1="176.17" y1="220.8" x2="39.47" y2="457.57" gradientUnits="userSpaceOnUse">
+      <stop offset=".12" stop-color="#0861ff"/>
+      <stop offset=".31" stop-color="#457bff"/>
+      <stop offset=".58" stop-color="#8396ff"/>
+      <stop offset="1" stop-color="#a6a6ff"/>
+    </linearGradient>
+    <linearGradient id="noetix-g2" x1="489.72" y1="11.7" x2="321.03" y2="475.16" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2feccc"/>
+      <stop offset=".24" stop-color="#09d3c9"/>
+      <stop offset=".46" stop-color="#34ecea"/>
+      <stop offset=".78" stop-color="#24bbf0"/>
+      <stop offset="1" stop-color="#0967fc"/>
+    </linearGradient>
+  </defs>
+  <rect x="-24" y="-44" width="548" height="538" rx="96" fill="#0f172a"/>
+  <g transform="translate(32 24) scale(0.87)">
+    <path fill="url(#noetix-g1)" d="M66.98,449.29l-66.98.14,104.72-180.34c6.47-11.14,18.29-18.17,31.17-18.2l67.06.02-104.72,180.34c-6.47,11.14-18.37,18.01-31.26,18.04Z"/>
+    <path fill="#29ceea" d="M255.03,274.69c-5.26-14.19-18.77-23.61-33.9-23.64l-18.57-.15h-67.39c19.56,0,26.81,9.42,31.88,23.19.85,2.31,1.66,4.43,2.43,6.37l53.79,145.21c5.26,14.19,19.23,23.74,34.35,23.77h62.13l-64.73-174.74Z"/>
+    <path fill="url(#noetix-g2)" d="M483.04,134.78c-23.79-12.18-13.04-28.98-10.14-34.78l21.74-44.93c12.91-26.04-8.7-55.07-51.45-55.07h0c-3.15,0-5.59,1.87-6.99,4.7,0,0-35.07,70.08-35.09,70.11-8.64,15.77-6.47,30.98,5.13,38.23q11.59,7.25,21.74,13.77c11.5,7.39-2.9,28.98-5.8,36.23l-119.55,240.9-.06-.15s-19.56,45.65-45.03,45.65h70.88c23.68,0,45.33-13.38,55.92-34.56,34.08-68.16,113.02-226.32,116.1-232.99,4.35-9.42,12.32-31.88-17.39-47.1Z"/>
+  </g>
+</svg>
